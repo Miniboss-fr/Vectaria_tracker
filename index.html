@@ -32,7 +32,7 @@
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) 144px 12px;
+      grid-template-rows: 44px 104px minmax(0, 1fr) 184px 12px;
       gap: 10px;
       padding: 12px;
       min-height: 0;
@@ -77,6 +77,23 @@
     }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px #2bd69299; }
     .header-spacer { flex: 1; }
+    .tracker-health, .export-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 31px;
+      padding: 5px 10px;
+      border: 1px solid #14583e;
+      border-radius: 999px;
+      color: #62e5ad;
+      background: #0e211e;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tracker-health.stale { color: #ffc46b; border-color: #76521b; background: #2a2010; }
+    .export-button { color: #c9d6e8; border-color: #33445e; background: #152033; text-decoration: none; }
+    .export-button:hover { border-color: #5b76a2; background: #1b2b44; }
     .period-control { display: flex; align-items: center; gap: 8px; padding: 4px 10px; }
     .period-control label { color: var(--muted); font-size: 11px; }
     select {
@@ -160,7 +177,7 @@
       body { height: auto; min-height: 100%; overflow: auto; }
       main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto auto; }
       .middle { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); min-height: 440px; }
-      .simulator { min-height: 144px; }
+      .simulator { min-height: 184px; }
     }
     @media (max-width: 760px) {
       main { display: flex; flex-direction: column; padding: 10px; }
@@ -194,6 +211,8 @@
     <h1>VECTARIA.IO — AUDIT &amp; VALORISATION</h1>
     <span class="live-badge"><span class="live-dot"></span> LIVE TRACKER • 20 MIN CYCLE</span>
     <span class="header-spacer"></span>
+    <span class="tracker-health" id="tracker-health" aria-live="polite">Relevé : N/D</span>
+    <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Exporter CSV</a>
     <div class="period-control">
       <label for="period-select">PÉRIODE</label>
       <select id="period-select" aria-label="Période affichée">
@@ -290,6 +309,11 @@
         <input id="vip-price" type="range" min="1.99" max="19.99" step="0.50" value="9.99" style="--slider-color:var(--purple)">
         <output class="slider-value" id="vip-price-value">9,99 €</output>
       </label>
+      <label class="slider-row" for="session-duration">
+        <span class="slider-label">Durée session : <span id="session-duration-label">15 min</span></span>
+        <input id="session-duration" type="range" min="5" max="45" step="1" value="15" style="--slider-color:var(--amber)">
+        <output class="slider-value" id="session-duration-value">15 min</output>
+      </label>
     </div>
     <div class="sim-results">
       <article class="result-card result-revenue">
@@ -306,11 +330,11 @@
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × 96 (15 min/session); VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
+  <footer class="note">* Sessions/jour = CCU × (1 440 / durée de session); données horaires en Europe/Paris. VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
 </main>
 
 <script>
-const DATA = {"generated_at":"2026-12-25 21:31:51 UTC","samples":[{"timestamp":"2026-12-25T09:40:00.988437+00:00","date":"2026-12-25","time":"10:40:00","label":"2026-12-25 10:40","total_joueurs":250.0,"joueurs_officiels":250.0,"joueurs_custom":0.0,"instances_officielles":11.0,"noeuds_physiques":4.0,"capacite_totale":275.0,"taux_remplissage_pct":90.9,"warmup_excluded":true},{"timestamp":"2026-12-25T09:56:01.730038+00:00","date":"2026-12-25","time":"10:56:01","label":"2026-12-25 10:56","total_joueurs":926.0,"joueurs_officiels":590.0,"joueurs_custom":336.0,"instances_officielles":28.0,"noeuds_physiques":9.0,"capacite_totale":2150.0,"taux_remplissage_pct":43.1,"warmup_excluded":true},{"timestamp":"2026-12-25T10:14:44.443166+00:00","date":"2026-12-25","time":"11:14:44","label":"2026-12-25 11:14","total_joueurs":1264.0,"joueurs_officiels":924.0,"joueurs_custom":340.0,"instances_officielles":41.0,"noeuds_physiques":11.0,"capacite_totale":2475.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},{"timestamp":"2026-12-25T10:34:44.459774+00:00","date":"2026-12-25","time":"11:34:44","label":"2026-12-25 11:34","total_joueurs":1457.0,"joueurs_officiels":1100.0,"joueurs_custom":357.0,"instances_officielles":50.0,"noeuds_physiques":11.0,"capacite_totale":2700.0,"taux_remplissage_pct":54.0,"warmup_excluded":false},{"timestamp":"2026-12-25T10:54:44.470502+00:00","date":"2026-12-25","time":"11:54:44","label":"2026-12-25 11:54","total_joueurs":1517.0,"joueurs_officiels":1148.0,"joueurs_custom":369.0,"instances_officielles":54.0,"noeuds_physiques":11.0,"capacite_totale":2800.0,"taux_remplissage_pct":54.2,"warmup_excluded":false},{"timestamp":"2026-12-25T11:14:44.479931+00:00","date":"2026-12-25","time":"12:14:44","label":"2026-12-25 12:14","total_joueurs":1602.0,"joueurs_officiels":1234.0,"joueurs_custom":368.0,"instances_officielles":59.0,"noeuds_physiques":11.0,"capacite_totale":2925.0,"taux_remplissage_pct":54.8,"warmup_excluded":false},{"timestamp":"2026-12-25T11:34:44.486850+00:00","date":"2026-12-25","time":"12:34:44","label":"2026-12-25 12:34","total_joueurs":1849.0,"joueurs_officiels":1465.0,"joueurs_custom":384.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":58.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:54:44.493397+00:00","date":"2026-12-25","time":"12:54:44","label":"2026-12-25 12:54","total_joueurs":1924.0,"joueurs_officiels":1557.0,"joueurs_custom":367.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:57:01.133570+00:00","date":"2026-12-25","time":"12:57:01","label":"2026-12-25 12:57","total_joueurs":1914.0,"joueurs_officiels":1529.0,"joueurs_custom":385.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.3,"warmup_excluded":false},{"timestamp":"2026-12-25T12:08:01.381597+00:00","date":"2026-12-25","time":"13:08:01","label":"2026-12-25 13:08","total_joueurs":2006.0,"joueurs_officiels":1633.0,"joueurs_custom":373.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":59.4,"warmup_excluded":false},{"timestamp":"2026-12-25T14:56:59.849208+00:00","date":"2026-12-25","time":"14:56:59","label":"2026-12-25 14:56","total_joueurs":2242.0,"joueurs_officiels":1747.0,"joueurs_custom":495.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":66.4,"warmup_excluded":false},{"timestamp":"2026-12-25T20:05:18.001719+00:00","date":"2026-12-25","time":"20:05:18","label":"2026-12-25 20:05","total_joueurs":1774.0,"joueurs_officiels":1373.0,"joueurs_custom":401.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":55.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:15:48.952619+00:00","date":"2026-12-25","time":"21:15:48","label":"2026-12-25 21:15","total_joueurs":1652.0,"joueurs_officiels":1305.0,"joueurs_custom":347.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":52.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:16:46.224481+00:00","date":"2026-12-25","time":"21:16:46","label":"2026-12-25 21:16","total_joueurs":1683.0,"joueurs_officiels":1342.0,"joueurs_custom":341.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":52.6,"warmup_excluded":false},{"timestamp":"2026-12-25T21:31:08.718360+00:00","date":"2026-12-25","time":"21:31:08","label":"2026-12-25 21:31","total_joueurs":1682.0,"joueurs_officiels":1348.0,"joueurs_custom":334.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":51.4,"warmup_excluded":false}],"sample_count":15,"coverage_start":"2026-12-25 10:40","coverage_end":"2026-12-25 21:31","coverage_days":1,"median_instances":68.0,"warmup_excluded_samples":2,"latest_sample":{"timestamp":"2026-12-25T21:31:08.718360+00:00","date":"2026-12-25","time":"21:31:08","label":"2026-12-25 21:31","total_joueurs":1682.0,"joueurs_officiels":1348.0,"joueurs_custom":334.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":51.4,"warmup_excluded":false},"custom_players":334.0,"top3_custom":[{"name":"PL | Creative","players":67.0,"share_pct":20.1},{"name":"Desolation","players":61.0,"share_pct":18.3},{"name":"CMG | FUN","players":32.0,"share_pct":9.6}],"top3_custom_share_pct":47.9,"store":[{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}],"latest_store":{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}};
+const DATA = {"generated_at":"2026-12-25 22:01:46 UTC","samples":[{"timestamp":"2026-12-25T09:40:00.988437+00:00","date":"2026-12-25","time":"09:40:00","label":"2026-12-25 09:40 UTC","total_joueurs":250.0,"joueurs_officiels":250.0,"joueurs_custom":0.0,"instances_officielles":11.0,"noeuds_physiques":4.0,"capacite_totale":275.0,"taux_remplissage_pct":90.9,"warmup_excluded":true},{"timestamp":"2026-12-25T09:56:01.730038+00:00","date":"2026-12-25","time":"09:56:01","label":"2026-12-25 09:56 UTC","total_joueurs":926.0,"joueurs_officiels":590.0,"joueurs_custom":336.0,"instances_officielles":28.0,"noeuds_physiques":9.0,"capacite_totale":2150.0,"taux_remplissage_pct":43.1,"warmup_excluded":true},{"timestamp":"2026-12-25T10:14:44.443166+00:00","date":"2026-12-25","time":"10:14:44","label":"2026-12-25 10:14 UTC","total_joueurs":1264.0,"joueurs_officiels":924.0,"joueurs_custom":340.0,"instances_officielles":41.0,"noeuds_physiques":11.0,"capacite_totale":2475.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},{"timestamp":"2026-12-25T10:34:44.459774+00:00","date":"2026-12-25","time":"10:34:44","label":"2026-12-25 10:34 UTC","total_joueurs":1457.0,"joueurs_officiels":1100.0,"joueurs_custom":357.0,"instances_officielles":50.0,"noeuds_physiques":11.0,"capacite_totale":2700.0,"taux_remplissage_pct":54.0,"warmup_excluded":false},{"timestamp":"2026-12-25T10:54:44.470502+00:00","date":"2026-12-25","time":"10:54:44","label":"2026-12-25 10:54 UTC","total_joueurs":1517.0,"joueurs_officiels":1148.0,"joueurs_custom":369.0,"instances_officielles":54.0,"noeuds_physiques":11.0,"capacite_totale":2800.0,"taux_remplissage_pct":54.2,"warmup_excluded":false},{"timestamp":"2026-12-25T11:14:44.479931+00:00","date":"2026-12-25","time":"11:14:44","label":"2026-12-25 11:14 UTC","total_joueurs":1602.0,"joueurs_officiels":1234.0,"joueurs_custom":368.0,"instances_officielles":59.0,"noeuds_physiques":11.0,"capacite_totale":2925.0,"taux_remplissage_pct":54.8,"warmup_excluded":false},{"timestamp":"2026-12-25T11:34:44.486850+00:00","date":"2026-12-25","time":"11:34:44","label":"2026-12-25 11:34 UTC","total_joueurs":1849.0,"joueurs_officiels":1465.0,"joueurs_custom":384.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":58.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:54:44.493397+00:00","date":"2026-12-25","time":"11:54:44","label":"2026-12-25 11:54 UTC","total_joueurs":1924.0,"joueurs_officiels":1557.0,"joueurs_custom":367.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:57:01.133570+00:00","date":"2026-12-25","time":"11:57:01","label":"2026-12-25 11:57 UTC","total_joueurs":1914.0,"joueurs_officiels":1529.0,"joueurs_custom":385.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.3,"warmup_excluded":false},{"timestamp":"2026-12-25T12:08:01.381597+00:00","date":"2026-12-25","time":"12:08:01","label":"2026-12-25 12:08 UTC","total_joueurs":2006.0,"joueurs_officiels":1633.0,"joueurs_custom":373.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":59.4,"warmup_excluded":false},{"timestamp":"2026-12-25T14:56:59.849208+00:00","date":"2026-12-25","time":"14:56:59","label":"2026-12-25 14:56 UTC","total_joueurs":2242.0,"joueurs_officiels":1747.0,"joueurs_custom":495.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":66.4,"warmup_excluded":false},{"timestamp":"2026-12-25T20:05:18.001719+00:00","date":"2026-12-25","time":"20:05:18","label":"2026-12-25 20:05 UTC","total_joueurs":1774.0,"joueurs_officiels":1373.0,"joueurs_custom":401.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":55.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:15:48.952619+00:00","date":"2026-12-25","time":"21:15:48","label":"2026-12-25 21:15 UTC","total_joueurs":1652.0,"joueurs_officiels":1305.0,"joueurs_custom":347.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":52.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:16:46.224481+00:00","date":"2026-12-25","time":"21:16:46","label":"2026-12-25 21:16 UTC","total_joueurs":1683.0,"joueurs_officiels":1342.0,"joueurs_custom":341.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":52.6,"warmup_excluded":false},{"timestamp":"2026-12-25T21:31:08.718360+00:00","date":"2026-12-25","time":"21:31:08","label":"2026-12-25 21:31 UTC","total_joueurs":1682.0,"joueurs_officiels":1348.0,"joueurs_custom":334.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":51.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:45:56.730913+00:00","date":"2026-12-25","time":"21:45:56","label":"2026-12-25 21:45 UTC","total_joueurs":1630.0,"joueurs_officiels":1317.0,"joueurs_custom":313.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":49.8,"warmup_excluded":false},{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false}],"sample_count":17,"coverage_start":"2026-12-25 09:40 UTC","coverage_end":"2026-12-25 22:01 UTC","coverage_days":1,"median_instances":70.0,"warmup_excluded_samples":2,"latest_sample":{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},"custom_players":319.0,"top3_custom":[{"name":"PL | Creative","players":75.0,"share_pct":23.5},{"name":"Desolation","players":55.0,"share_pct":17.2},{"name":"CMG | FUN","players":29.0,"share_pct":9.1}],"top3_custom_share_pct":49.8,"store":[{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}],"latest_store":{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}};
 const $ = id => document.getElementById(id);
 const samples = DATA.samples || [];
 const fmt = (value, digits=0) => {
@@ -327,6 +351,22 @@ const compactRange = (low, high) => {
 };
 const setText = (id, value) => { $(id).textContent = value; };
 const sum = values => values.reduce((total, value) => total + value, 0);
+const parisDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone:"Europe/Paris",
+  year:"numeric", month:"2-digit", day:"2-digit",
+  hour:"2-digit", minute:"2-digit", second:"2-digit",
+  hourCycle:"h23"
+});
+function parisDateTime(sample) {
+  const parts = Object.fromEntries(
+    parisDateTimeFormatter.formatToParts(new Date(sample.timestamp))
+      .filter(part => part.type !== "literal")
+      .map(part => [part.type, part.value])
+  );
+  const date = `${parts.year}-${parts.month}-${parts.day}`;
+  const time = `${parts.hour}:${parts.minute}:${parts.second}`;
+  return {date, time, label:`${date} ${time.slice(0,5)}`};
+}
 let trafficChart = null;
 let hourlyChart = null;
 
@@ -372,7 +412,8 @@ function calculateMetrics(range) {
   const weekdays = [];
   const weekends = [];
   for (const sample of playerSamples) {
-    const day = new Date(`${sample.date}T12:00:00`).getDay();
+    const parisDate = parisDateTime(sample).date;
+    const day = new Date(`${parisDate}T12:00:00Z`).getUTCDay();
     (day === 0 || day === 6 ? weekends : weekdays).push(sample.total_joueurs);
   }
   const weekendAverage = weekends.length ? sum(weekends) / weekends.length : null;
@@ -381,7 +422,10 @@ function calculateMetrics(range) {
     ? weekendAverage / weekdayAverage
     : null;
 
-  const sessionsPerDay = ccu === null ? null : ccu * 96;
+  const sessionDuration = Number($("session-duration").value);
+  const sessionsPerDay = ccu === null
+    ? null
+    : ccu * (1440 / sessionDuration);
 
   const latest = range.length ? range[range.length - 1] : {};
   const fillValues = analysis
@@ -394,10 +438,17 @@ function calculateMetrics(range) {
     .map(Number);
   const fill = fillValues.length ? sum(fillValues) / fillValues.length : null;
   const nodes = nodeValues.length ? sum(nodeValues) / nodeValues.length : null;
+  const instanceValues = analysis
+    .map(sample => sample.instances_officielles)
+    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .map(Number);
+  const instanceRange = instanceValues.length
+    ? [Math.min(...instanceValues), Math.max(...instanceValues)]
+    : null;
   const hourlyOfficial = Array.from({length:24}, () => []);
   const hourlyCustom = Array.from({length:24}, () => []);
   for (const sample of analysis) {
-    const hour = Number((sample.time || "").slice(0, 2));
+    const hour = Number(parisDateTime(sample).time.slice(0, 2));
     if (hour < 0 || hour > 23) continue;
     if (sample.joueurs_officiels !== null) hourlyOfficial[hour].push(sample.joueurs_officiels);
     if (sample.joueurs_custom !== null) hourlyCustom[hour].push(sample.joueurs_custom);
@@ -410,10 +461,11 @@ function calculateMetrics(range) {
     peak,
     weekendRatio,
     sessionsPerDay,
-    sessionDuration: 15,
+    sessionDuration,
     latest,
     fill,
     nodes,
+    instanceRange,
     hourlyOfficial: averageHours(hourlyOfficial),
     hourlyCustom: averageHours(hourlyCustom)
   };
@@ -437,16 +489,17 @@ function financials(metrics) {
   const breakEven = Math.ceil(monthlyCost / vipNetPrice);
   return {
     rpm, nodeCost, vipRate, vipPrice, vipNetPrice, vipRevenue,
+    sessionDuration: metrics.sessionDuration,
     monthlyRevenue, monthlyCost, net, breakEven,
     valuationLow: net > 0 ? net * 12 * 1.5 : null,
     valuationHigh: net > 0 ? net * 12 * 2.5 : null
   };
 }
 
-function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice) {
+function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration) {
   return range.map(sample => {
     if (sample.total_joueurs === null) return null;
-    const monthlySessions = sample.total_joueurs * 96 * 30;
+    const monthlySessions = sample.total_joueurs * (1440 / sessionDuration) * 30;
     const advertising = monthlySessions / 1000 * rpm;
     const vip = sample.total_joueurs * 15 * (vipRate / 100) * vipPrice * 0.85;
     return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
@@ -456,11 +509,18 @@ function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice) {
 function renderSparklines(range, metrics, finance) {
   sparkline("spark-ccu", metrics.analysis.map(sample => sample.total_joueurs));
   sparkline("spark-sessions", metrics.analysis.map(sample =>
-    sample.total_joueurs === null ? null : sample.total_joueurs * 96
+    sample.total_joueurs === null
+      ? null
+      : sample.total_joueurs * (1440 / finance.sessionDuration)
   ));
   sparkline("spark-fill", metrics.analysis.map(sample => sample.taux_remplissage_pct));
   sparkline("spark-net", trendForProfit(
-    range, finance.rpm, finance.nodeCost, finance.vipRate, finance.vipPrice
+    range,
+    finance.rpm,
+    finance.nodeCost,
+    finance.vipRate,
+    finance.vipPrice,
+    finance.sessionDuration
   ));
 }
 
@@ -499,13 +559,14 @@ function renderTopThree() {
 function verticalMarkers(samples) {
   const byDay = new Map();
   samples.forEach((sample, index) => {
-    const parts = (sample.time || "").split(":");
+    const local = parisDateTime(sample);
+    const parts = local.time.split(":");
     const minute = Number(parts[0]) * 60 + Number(parts[1]);
     if (!Number.isFinite(minute)) return;
     const distance = Math.min(Math.abs(minute - 5), 1440 - Math.abs(minute - 5));
     if (distance > 12) return;
-    const current = byDay.get(sample.date);
-    if (!current || distance < current.distance) byDay.set(sample.date, {index, distance});
+    const current = byDay.get(local.date);
+    if (!current || distance < current.distance) byDay.set(local.date, {index, distance});
   });
   return Array.from(byDay.values(), value => value.index);
 }
@@ -560,7 +621,15 @@ function drawCharts(range, metrics) {
   if (trafficChart) trafficChart.destroy();
   if (hourlyChart) hourlyChart.destroy();
 
-  const labels = range.map(sample => (sample.time || "").slice(0, 5));
+  const labels = range.map(sample => parisDateTime(sample).time.slice(0, 5));
+  const capacityValues = range
+    .map(sample => sample.capacite_totale)
+    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .map(Number);
+  const capacityScale = Math.max(
+    1000,
+    Math.ceil(Math.max(0, ...capacityValues) / 1000) * 1000
+  );
   const markerSet = verticalMarkers(range);
   trafficChart = new Chart($("traffic-chart"), {
     type: "line",
@@ -620,7 +689,7 @@ function drawCharts(range, metrics) {
           callbacks: {
             title(items) {
               const sample = range[items[0].dataIndex];
-              return sample ? sample.label : "";
+              return sample ? parisDateTime(sample).label : "";
             }
           }
         },
@@ -638,24 +707,28 @@ function drawCharts(range, metrics) {
               const sample = range[index];
               const previous = range[index - 1];
               if (!sample) return "";
-              const dayChanged = !previous || sample.date !== previous.date;
+              const local = parisDateTime(sample);
+              const previousDate = previous ? parisDateTime(previous).date : "";
+              const dayChanged = !previous || local.date !== previousDate;
               const tickStep = Math.max(1, Math.ceil(range.length / 24));
               if (!dayChanged && index % tickStep !== 0) return "";
-              return dayChanged ? `${sample.date.slice(5)} ${sample.time.slice(0,5)}` : sample.time.slice(0,5);
+              return dayChanged ? `${local.date.slice(5)} ${local.time.slice(0,5)}` : local.time.slice(0,5);
             },
             font:{size:9}
           }
         },
         y: {
           stacked:true,
-          beginAtZero:true,
+          min:0,
+          max:capacityScale,
           title:{display:true, text:"Joueurs", color:"#91a0b6", font:{size:9}},
           ticks:{color:"#91a0b6", font:{size:9}},
           grid:{color:"rgba(55,72,97,.48)"}
         },
         y1: {
           position:"right",
-          beginAtZero:true,
+          min:0,
+          max:capacityScale,
           title:{display:true, text:"Capacité", color:"#f5a623", font:{size:9}},
           ticks:{color:"#f5a623", font:{size:9}},
           grid:{drawOnChartArea:false}
@@ -698,7 +771,7 @@ function updateDashboard() {
   setText("kpi-sessions", metrics.sessionsPerDay === null ? "N/D" : fmt(metrics.sessionsPerDay,0));
   setText(
     "kpi-sessions-sub",
-    `Durée moyenne : ${metrics.sessionDuration === null ? "N/D" : `${fmt(metrics.sessionDuration,1)} min`}`,
+    `Durée moyenne : ${fmt(metrics.sessionDuration,0)} min`,
   );
 
   setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
@@ -727,7 +800,13 @@ function updateDashboard() {
   $("result-valuation").title = valuationText;
   setText(
     "coverage-label",
-    `${range.length} relevé(s) · ${range.length ? `${range[0].label} → ${range[range.length - 1].label}` : "Aucune donnée"}`,
+    `${range.length} relevé(s) · Inst. off. : ${
+      metrics.instanceRange
+        ? `${fmt(metrics.instanceRange[0])}–${fmt(metrics.instanceRange[1])}`
+        : "N/D"
+    } · ${range.length
+      ? `${parisDateTime(range[0]).label} → ${parisDateTime(range[range.length - 1]).label}`
+      : "Aucune donnée"} (Paris)`,
   );
 
   renderSparklines(range, metrics, finance);
@@ -739,6 +818,7 @@ function updateSliderLabels() {
   const nodeCost = Number($("node-cost").value);
   const vipRate = Number($("vip-rate").value);
   const vipPrice = Number($("vip-price").value);
+  const sessionDuration = Number($("session-duration").value);
   setText("rpm-label", euro(rpm,2));
   setText("rpm-value", euro(rpm,2));
   setText("node-cost-label", euro(nodeCost));
@@ -747,6 +827,29 @@ function updateSliderLabels() {
   setText("vip-value", `${fmt(vipRate,1)} %`);
   setText("vip-price-label", euro(vipPrice,2));
   setText("vip-price-value", euro(vipPrice,2));
+  setText("session-duration-label", `${fmt(sessionDuration)} min`);
+  setText("session-duration-value", `${fmt(sessionDuration)} min`);
+}
+
+function updateTrackerHealth() {
+  const badge = $("tracker-health");
+  const timestamp = DATA.latest_sample && DATA.latest_sample.timestamp;
+  const measuredAt = timestamp ? Date.parse(timestamp) : NaN;
+  if (!Number.isFinite(measuredAt)) {
+    badge.textContent = "Relevé indisponible";
+    badge.classList.add("stale");
+    badge.removeAttribute("title");
+    return;
+  }
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - measuredAt) / 60000));
+  const ageLabel = elapsedMinutes < 1
+    ? "à l’instant"
+    : elapsedMinutes < 60
+      ? `il y a ${elapsedMinutes} min`
+      : `il y a ${Math.floor(elapsedMinutes / 60)} h ${elapsedMinutes % 60} min`;
+  badge.textContent = `Dernier relevé : ${ageLabel}`;
+  badge.classList.toggle("stale", elapsedMinutes > 35);
+  badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
 }
 
 function renderStoreSummary() {
@@ -765,14 +868,16 @@ function renderStoreSummary() {
 renderTopThree();
 renderStoreSummary();
 updateSliderLabels();
-["rpm", "node-cost", "vip-rate", "vip-price"].forEach(id =>
+updateTrackerHealth();
+setInterval(updateTrackerHealth, 30000);
+["rpm", "node-cost", "vip-rate", "vip-price", "session-duration"].forEach(id =>
   $(id).addEventListener("input", () => {
     updateSliderLabels();
     updateDashboard();
   })
 );
 $("period-select").addEventListener("change", updateDashboard);
-setText("coverage-label", `${DATA.sample_count} relevé(s) · ${DATA.coverage_start} → ${DATA.coverage_end}`);
+setText("coverage-label", `${DATA.sample_count} relevé(s) · ${DATA.coverage_start} → ${DATA.coverage_end} (Paris)`);
 updateDashboard();
 </script>
 </body>
