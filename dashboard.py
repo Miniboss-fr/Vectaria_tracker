@@ -4,10 +4,11 @@ import json
 import statistics
 import threading
 import webbrowser
-from collections import defaultdict
-from datetime import datetime, timezone
+from collections import Counter, defaultdict
+from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import urlparse
 
 
 WORKSPACE = Path(__file__).resolve().parent
@@ -35,6 +36,104 @@ def as_number(row, field):
         return float(value)
     except (TypeError, ValueError):
         return None
+
+
+def load_store_cache():
+    for filename in ("vectaria_store_latest.json", "vectaria_store.json"):
+        path = WORKSPACE / filename
+        if not path.is_file():
+            continue
+        with path.open("r", encoding="utf-8") as file:
+            try:
+                skins = json.load(file)
+            except json.JSONDecodeError as error:
+                raise ValueError(f"Cache boutique JSON invalide : {path}") from error
+        if not isinstance(skins, list) or any(not isinstance(skin, dict) for skin in skins):
+            raise ValueError(f"Le cache boutique doit contenir une liste d'objets : {path}")
+        return skins
+    return []
+
+
+def parse_skin_created_at(skin):
+    value = skin.get("createdAt")
+    if not isinstance(value, str) or not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    if moment.tzinfo is None:
+        moment = moment.replace(tzinfo=timezone.utc)
+    return moment.astimezone(timezone.utc)
+
+
+def build_store_insights(skins, daily_rows, now=None):
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    now = now.astimezone(timezone.utc)
+    recent_cutoff = now - timedelta(days=30)
+    month_start = now.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
+
+    creator_names = {}
+    recent_creators = set()
+    month_creators = Counter()
+    recent_skins = []
+    historical_creators = set()
+    for skin in skins:
+        creator = skin.get("creator")
+        if not isinstance(creator, dict):
+            creator = {}
+        creator_id = creator.get("_id") or creator.get("nickname")
+        creator_name = creator.get("nickname") or "Inconnu"
+        if creator_id:
+            historical_creators.add(str(creator_id))
+            creator_names[str(creator_id)] = creator_name
+
+        created_at = parse_skin_created_at(skin)
+        if created_at is None or created_at > now:
+            continue
+        if created_at >= recent_cutoff:
+            recent_skins.append(skin)
+            if creator_id:
+                recent_creators.add(str(creator_id))
+        if created_at >= month_start and creator_id:
+            month_creators[str(creator_id)] += 1
+
+    recent_prices = [
+        float(skin["price"])
+        for skin in recent_skins
+        if isinstance(skin.get("price"), (int, float))
+        and not isinstance(skin.get("price"), bool)
+    ]
+    recent_3d = sum(
+        1
+        for skin in recent_skins
+        if isinstance(skin.get("modelUrl"), str)
+        and urlparse(skin["modelUrl"]).path.lower().endswith(".glb")
+    )
+    latest_daily = max(
+        daily_rows,
+        key=lambda row: row.get("date_locale", ""),
+        default={},
+    )
+    historical_creator_count = as_number(latest_daily, "createurs_uniques")
+    if historical_creator_count is None:
+        historical_creator_count = len(historical_creators) if skins else None
+    top_creator_id = (
+        month_creators.most_common(1)[0][0] if month_creators else None
+    )
+
+    return {
+        "active_creators_30d": len(recent_creators) if skins else None,
+        "historical_creators": historical_creator_count,
+        "skins_per_week_30d": len(recent_skins) * 7 / 30 if skins else None,
+        "share_3d_30d_pct": recent_3d / len(recent_skins) * 100 if recent_skins else None,
+        "median_price_30d": statistics.median(recent_prices) if recent_prices else None,
+        "top_creator_month": creator_names.get(top_creator_id) if top_creator_id else None,
+        "top_creator_month_skins": month_creators.get(top_creator_id) if top_creator_id else None,
+        "recent_skin_count": len(recent_skins) if skins else None,
+    }
 
 
 def parse_timestamp(row):
@@ -77,6 +176,8 @@ def build_dashboard_data():
             "skins_2d_body", "skins_3d_glb",
         ),
     )
+    store_skins = load_store_cache()
+    store_insights = build_store_insights(store_skins, store_rows)
 
     capacities_by_timestamp = defaultdict(lambda: {
         "official": {"players": 0.0, "capacity": 0.0},
@@ -200,6 +301,7 @@ def build_dashboard_data():
         "top3_custom_share_pct": concentration_pct,
         "store": store_history,
         "latest_store": store_history[-1] if store_history else {},
+        "store_insights": store_insights,
     }
 
 
@@ -237,7 +339,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) 184px 12px;
+      grid-template-rows: 44px 104px minmax(0, 1fr) 204px 12px;
       gap: 10px;
       padding: 12px;
       min-height: 0;
@@ -346,7 +448,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     .panel-subtitle { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
     .traffic-panel { display: flex; flex-direction: column; min-height: 0; }
     .traffic-chart-wrap { position: relative; flex: 1; min-height: 0; }
-    .ugc-panel { display: grid; grid-template-rows: auto minmax(100px, 1fr) auto auto; min-height: 0; }
+    .ugc-panel { display: grid; grid-template-rows: auto minmax(90px, 1fr) auto auto; min-height: 0; }
     .hourly-wrap { position: relative; min-height: 0; }
     .hourly-legend { display: flex; justify-content: center; gap: 16px; color: var(--muted); font-size: 10px; margin: -1px 0 3px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -359,7 +461,11 @@ HTML_TEMPLATE = r"""<!doctype html>
     .rank { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #a9bdff; background: #24365d; font-size: 10px; font-weight: 800; }
     .server-name { overflow: hidden; color: #dce5f2; text-overflow: ellipsis; white-space: nowrap; }
     .server-share { color: #bac6d8; text-align: right; font-variant-numeric: tabular-nums; }
-    .store-line { overflow: hidden; padding-top: 6px; border-top: 1px solid var(--line); color: #d3deeb; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .store-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #25334a; border-radius: 6px; background: #111a29; }
+    .store-metric-label { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+    .store-metric-value { overflow: hidden; color: #dce7f6; font-size: 10px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .vip-estimate { grid-column: 1 / -1; margin-top: -4px; padding-left: 2px; color: #b7a5d2; font-size: 9px; line-height: 1.2; }
     .simulator { display: grid; grid-template-columns: minmax(370px, .92fr) minmax(0, 1.08fr); gap: 14px; align-items: stretch; padding: 10px 13px; min-height: 0; }
     .sim-controls { display: grid; align-content: center; gap: 5px; min-width: 0; }
     .sim-title { display: flex; align-items: center; gap: 8px; margin: 0 0 1px; font-size: 14px; }
@@ -382,7 +488,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       body { height: auto; min-height: 100%; overflow: auto; }
       main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto auto; }
       .middle { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); min-height: 440px; }
-      .simulator { min-height: 184px; }
+      .simulator { min-height: 204px; }
     }
     @media (max-width: 760px) {
       main { display: flex; flex-direction: column; padding: 10px; }
@@ -487,7 +593,24 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
         <ol class="top3-list" id="top3-list"></ol>
       </div>
-      <div class="store-line" id="store-summary">UGC Store : N/D</div>
+      <div class="store-insights" aria-label="Indicateurs de la boutique UGC">
+        <div class="store-metric">
+          <span class="store-metric-label">Créateurs actifs (30 j) / historique</span>
+          <span class="store-metric-value" id="store-creators">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Publications / semaine • modèles 3D</span>
+          <span class="store-metric-value" id="store-publishing">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Prix médian (30 j) • vidéos au RPM courant</span>
+          <span class="store-metric-value" id="store-median-price">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Top créateur du mois</span>
+          <span class="store-metric-value" id="store-top-creator">N/D</span>
+        </div>
+      </div>
     </aside>
   </section>
 
@@ -508,6 +631,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         <span class="slider-label">Taux joueurs VIP : <span id="vip-label">1,0 %</span></span>
         <input id="vip-rate" type="range" min="0" max="5" step="0.1" value="1.0" style="--slider-color:var(--purple)">
         <output class="slider-value" id="vip-value">1,0 %</output>
+        <small class="vip-estimate" id="vip-subscriber-estimate">Abonnés VIP estimés / mois : N/D</small>
       </label>
       <label class="slider-row" for="vip-price">
         <span class="slider-label">Prix VIP : <span id="vip-price-label">9,99 €</span></span>
@@ -535,7 +659,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × (1 440 / durée de session); données horaires en Europe/Paris. VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
+  <footer class="note">* Sessions/jour = CCU × (1 440 / durée); CA pub ajusté au temps joué. VIP estimés sur 3,5 sessions/mois/MAU, prix net après 15 % de frais.</footer>
 </main>
 
 <script>
@@ -682,18 +806,32 @@ function financials(metrics) {
   const vipRate = Number($("vip-rate").value);
   const vipPrice = Number($("vip-price").value);
   const vipNetPrice = vipPrice * 0.85;
-  const adRevenue = metrics.sessionsPerDay === null
+  const playerHoursMonth = metrics.ccu === null
+    ? null
+    : metrics.ccu * 24 * 30;
+  const monthlySessions = playerHoursMonth === null
+    ? null
+    : playerHoursMonth * (60 / metrics.sessionDuration);
+  const effectiveRpm = rpm * (metrics.sessionDuration / 15);
+  const adRevenue = monthlySessions === null
     ? 0
-    : metrics.sessionsPerDay * 30 * rpm / 1000;
-  const vipRevenue = metrics.ccu === null
+    : monthlySessions * effectiveRpm / 1000;
+  const estimatedMau = metrics.sessionsPerDay === null
+    ? null
+    : metrics.sessionsPerDay * 30 / 3.5;
+  const vipSubscribers = estimatedMau === null
+    ? null
+    : estimatedMau * (vipRate / 100);
+  const vipRevenue = vipSubscribers === null
     ? 0
-    : metrics.ccu * 15 * (vipRate / 100) * vipNetPrice;
+    : vipSubscribers * vipNetPrice;
   const monthlyRevenue = adRevenue + vipRevenue;
   const monthlyCost = (metrics.nodes || 0) * nodeCost;
   const net = monthlyRevenue - monthlyCost;
   const breakEven = Math.ceil(monthlyCost / vipNetPrice);
   return {
     rpm, nodeCost, vipRate, vipPrice, vipNetPrice, vipRevenue,
+    effectiveRpm, playerHoursMonth, estimatedMau, vipSubscribers,
     sessionDuration: metrics.sessionDuration,
     monthlyRevenue, monthlyCost, net, breakEven,
     valuationLow: net > 0 ? net * 12 * 1.5 : null,
@@ -704,9 +842,13 @@ function financials(metrics) {
 function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration) {
   return range.map(sample => {
     if (sample.total_joueurs === null) return null;
-    const monthlySessions = sample.total_joueurs * (1440 / sessionDuration) * 30;
-    const advertising = monthlySessions / 1000 * rpm;
-    const vip = sample.total_joueurs * 15 * (vipRate / 100) * vipPrice * 0.85;
+    const playerHoursMonth = sample.total_joueurs * 24 * 30;
+    const monthlySessions = playerHoursMonth * (60 / sessionDuration);
+    const effectiveRpm = rpm * (sessionDuration / 15);
+    const advertising = monthlySessions * effectiveRpm / 1000;
+    const sessionsPerDay = sample.total_joueurs * (1440 / sessionDuration);
+    const estimatedMau = sessionsPerDay * 30 / 3.5;
+    const vip = estimatedMau * (vipRate / 100) * vipPrice * 0.85;
     return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
   });
 }
@@ -978,6 +1120,13 @@ function updateDashboard() {
     "kpi-sessions-sub",
     `Durée moyenne : ${fmt(metrics.sessionDuration,0)} min`,
   );
+  setText(
+    "vip-subscriber-estimate",
+    finance.vipSubscribers === null
+      ? "Abonnés VIP estimés / mois : N/D"
+      : `≈ ${fmt(finance.vipSubscribers)} abonnés VIP/mois • MAU estimés : ${fmt(finance.estimatedMau)}`,
+  );
+  renderStoreInsights(finance);
 
   setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
   const costPerPlayer = metrics.ccu > 0 && metrics.nodes !== null
@@ -1057,21 +1206,42 @@ function updateTrackerHealth() {
   badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
 }
 
-function renderStoreSummary() {
-  const store = DATA.latest_store || {};
-  if (store.total_skins === null || store.total_skins === undefined) {
-    setText("store-summary", "UGC Store : aucune donnée.");
-    return;
-  }
-  const newSkins = store.new_skins || 0;
+function renderStoreInsights(finance) {
+  const store = DATA.store_insights || {};
+  const activeCreators = store.active_creators_30d;
+  const historicalCreators = store.historical_creators;
   setText(
-    "store-summary",
-    `♙ UGC Store : ${fmt(store.total_skins)} skins • +${fmt(newSkins)}/24h • ${fmt(store.skins_2d)}/${fmt(store.skins_3d)} 2D/3D`,
+    "store-creators",
+    activeCreators === null || activeCreators === undefined
+      ? `N/D / ${fmt(historicalCreators)}`
+      : `${fmt(activeCreators)} / ${fmt(historicalCreators)}`,
   );
+  setText(
+    "store-publishing",
+    store.skins_per_week_30d === null || store.skins_per_week_30d === undefined
+      ? "N/D"
+      : `${fmt(store.skins_per_week_30d,1)} skins/sem • ${fmt(store.share_3d_30d_pct,1)} % 3D`,
+  );
+  const medianPrice = store.median_price_30d;
+  const videosPerSkin = medianPrice === null || medianPrice === undefined || finance.effectiveRpm <= 0
+    ? null
+    : Math.ceil(medianPrice * 1000 / finance.effectiveRpm);
+  setText(
+    "store-median-price",
+    medianPrice === null || medianPrice === undefined
+      ? "N/D"
+      : `${euro(medianPrice,2)} • ≈${videosPerSkin === null ? "N/D" : fmt(videosPerSkin)} vidéos`,
+  );
+  $("store-median-price").title = videosPerSkin === null
+    ? "Prix médian des skins créés sur les 30 derniers jours."
+    : `Équivalent indicatif : 1 vidéo = 1 publicité monétisée au RPM effectif de ${euro(finance.effectiveRpm,2)} pour 1 000 sessions.`;
+  setText("store-top-creator", store.top_creator_month || "N/D");
+  $("store-top-creator").title = store.top_creator_month
+    ? `${fmt(store.top_creator_month_skins)} skin(s) créé(s) ce mois-ci.`
+    : "Aucune publication attribuable ce mois-ci dans le cache.";
 }
 
 renderTopThree();
-renderStoreSummary();
 updateSliderLabels();
 updateTrackerHealth();
 setInterval(updateTrackerHealth, 30000);
