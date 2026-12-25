@@ -42,13 +42,14 @@ def parse_timestamp(row):
     if timestamp:
         try:
             moment = datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
-            return moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment
+            moment = moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment
+            return moment.astimezone(timezone.utc)
         except ValueError:
             pass
     try:
         return datetime.fromisoformat(
             f"{row.get('date_locale', '')}T{row.get('heure_locale', '00:00:00')}"
-        ).astimezone()
+        ).astimezone(timezone.utc)
     except ValueError:
         return None
 
@@ -105,11 +106,10 @@ def build_dashboard_data():
             continue
         sample = {
             "timestamp": moment.isoformat(),
-            "date": row.get("date_locale") or moment.astimezone().date().isoformat(),
-            "time": row.get("heure_locale") or moment.astimezone().strftime("%H:%M:%S"),
+            "date": moment.date().isoformat(),
+            "time": moment.strftime("%H:%M:%S"),
             "label": (
-                f"{row.get('date_locale') or moment.date().isoformat()} "
-                f"{(row.get('heure_locale') or moment.strftime('%H:%M'))[:5]}"
+                f"{moment.date().isoformat()} {moment.strftime('%H:%M')} UTC"
             ),
         }
         sample.update({field: as_number(row, field) for field in fields})
@@ -186,7 +186,7 @@ def build_dashboard_data():
 
     dates = sorted({sample["date"] for sample in samples})
     return {
-        "generated_at": datetime.now().astimezone().strftime("%Y-%m-%d %H:%M:%S %Z"),
+        "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "samples": samples,
         "sample_count": len(samples),
         "coverage_start": samples[0]["label"] if samples else "Aucun relevé",
@@ -237,7 +237,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) 144px 12px;
+      grid-template-rows: 44px 104px minmax(0, 1fr) 184px 12px;
       gap: 10px;
       padding: 12px;
       min-height: 0;
@@ -282,6 +282,23 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
     .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px #2bd69299; }
     .header-spacer { flex: 1; }
+    .tracker-health, .export-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 31px;
+      padding: 5px 10px;
+      border: 1px solid #14583e;
+      border-radius: 999px;
+      color: #62e5ad;
+      background: #0e211e;
+      font-size: 10px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .tracker-health.stale { color: #ffc46b; border-color: #76521b; background: #2a2010; }
+    .export-button { color: #c9d6e8; border-color: #33445e; background: #152033; text-decoration: none; }
+    .export-button:hover { border-color: #5b76a2; background: #1b2b44; }
     .period-control { display: flex; align-items: center; gap: 8px; padding: 4px 10px; }
     .period-control label { color: var(--muted); font-size: 11px; }
     select {
@@ -365,7 +382,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       body { height: auto; min-height: 100%; overflow: auto; }
       main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto auto; }
       .middle { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); min-height: 440px; }
-      .simulator { min-height: 144px; }
+      .simulator { min-height: 184px; }
     }
     @media (max-width: 760px) {
       main { display: flex; flex-direction: column; padding: 10px; }
@@ -399,6 +416,8 @@ HTML_TEMPLATE = r"""<!doctype html>
     <h1>VECTARIA.IO — AUDIT &amp; VALORISATION</h1>
     <span class="live-badge"><span class="live-dot"></span> LIVE TRACKER • 20 MIN CYCLE</span>
     <span class="header-spacer"></span>
+    <span class="tracker-health" id="tracker-health" aria-live="polite">Relevé : N/D</span>
+    <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Exporter CSV</a>
     <div class="period-control">
       <label for="period-select">PÉRIODE</label>
       <select id="period-select" aria-label="Période affichée">
@@ -495,6 +514,11 @@ HTML_TEMPLATE = r"""<!doctype html>
         <input id="vip-price" type="range" min="1.99" max="19.99" step="0.50" value="9.99" style="--slider-color:var(--purple)">
         <output class="slider-value" id="vip-price-value">9,99 €</output>
       </label>
+      <label class="slider-row" for="session-duration">
+        <span class="slider-label">Durée session : <span id="session-duration-label">15 min</span></span>
+        <input id="session-duration" type="range" min="5" max="45" step="1" value="15" style="--slider-color:var(--amber)">
+        <output class="slider-value" id="session-duration-value">15 min</output>
+      </label>
     </div>
     <div class="sim-results">
       <article class="result-card result-revenue">
@@ -511,7 +535,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × 96 (15 min/session); VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
+  <footer class="note">* Sessions/jour = CCU × (1 440 / durée de session); données horaires en Europe/Paris. VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
 </main>
 
 <script>
@@ -532,6 +556,22 @@ const compactRange = (low, high) => {
 };
 const setText = (id, value) => { $(id).textContent = value; };
 const sum = values => values.reduce((total, value) => total + value, 0);
+const parisDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
+  timeZone:"Europe/Paris",
+  year:"numeric", month:"2-digit", day:"2-digit",
+  hour:"2-digit", minute:"2-digit", second:"2-digit",
+  hourCycle:"h23"
+});
+function parisDateTime(sample) {
+  const parts = Object.fromEntries(
+    parisDateTimeFormatter.formatToParts(new Date(sample.timestamp))
+      .filter(part => part.type !== "literal")
+      .map(part => [part.type, part.value])
+  );
+  const date = `${parts.year}-${parts.month}-${parts.day}`;
+  const time = `${parts.hour}:${parts.minute}:${parts.second}`;
+  return {date, time, label:`${date} ${time.slice(0,5)}`};
+}
 let trafficChart = null;
 let hourlyChart = null;
 
@@ -577,7 +617,8 @@ function calculateMetrics(range) {
   const weekdays = [];
   const weekends = [];
   for (const sample of playerSamples) {
-    const day = new Date(`${sample.date}T12:00:00`).getDay();
+    const parisDate = parisDateTime(sample).date;
+    const day = new Date(`${parisDate}T12:00:00Z`).getUTCDay();
     (day === 0 || day === 6 ? weekends : weekdays).push(sample.total_joueurs);
   }
   const weekendAverage = weekends.length ? sum(weekends) / weekends.length : null;
@@ -586,7 +627,10 @@ function calculateMetrics(range) {
     ? weekendAverage / weekdayAverage
     : null;
 
-  const sessionsPerDay = ccu === null ? null : ccu * 96;
+  const sessionDuration = Number($("session-duration").value);
+  const sessionsPerDay = ccu === null
+    ? null
+    : ccu * (1440 / sessionDuration);
 
   const latest = range.length ? range[range.length - 1] : {};
   const fillValues = analysis
@@ -599,10 +643,17 @@ function calculateMetrics(range) {
     .map(Number);
   const fill = fillValues.length ? sum(fillValues) / fillValues.length : null;
   const nodes = nodeValues.length ? sum(nodeValues) / nodeValues.length : null;
+  const instanceValues = analysis
+    .map(sample => sample.instances_officielles)
+    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .map(Number);
+  const instanceRange = instanceValues.length
+    ? [Math.min(...instanceValues), Math.max(...instanceValues)]
+    : null;
   const hourlyOfficial = Array.from({length:24}, () => []);
   const hourlyCustom = Array.from({length:24}, () => []);
   for (const sample of analysis) {
-    const hour = Number((sample.time || "").slice(0, 2));
+    const hour = Number(parisDateTime(sample).time.slice(0, 2));
     if (hour < 0 || hour > 23) continue;
     if (sample.joueurs_officiels !== null) hourlyOfficial[hour].push(sample.joueurs_officiels);
     if (sample.joueurs_custom !== null) hourlyCustom[hour].push(sample.joueurs_custom);
@@ -615,10 +666,11 @@ function calculateMetrics(range) {
     peak,
     weekendRatio,
     sessionsPerDay,
-    sessionDuration: 15,
+    sessionDuration,
     latest,
     fill,
     nodes,
+    instanceRange,
     hourlyOfficial: averageHours(hourlyOfficial),
     hourlyCustom: averageHours(hourlyCustom)
   };
@@ -642,16 +694,17 @@ function financials(metrics) {
   const breakEven = Math.ceil(monthlyCost / vipNetPrice);
   return {
     rpm, nodeCost, vipRate, vipPrice, vipNetPrice, vipRevenue,
+    sessionDuration: metrics.sessionDuration,
     monthlyRevenue, monthlyCost, net, breakEven,
     valuationLow: net > 0 ? net * 12 * 1.5 : null,
     valuationHigh: net > 0 ? net * 12 * 2.5 : null
   };
 }
 
-function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice) {
+function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration) {
   return range.map(sample => {
     if (sample.total_joueurs === null) return null;
-    const monthlySessions = sample.total_joueurs * 96 * 30;
+    const monthlySessions = sample.total_joueurs * (1440 / sessionDuration) * 30;
     const advertising = monthlySessions / 1000 * rpm;
     const vip = sample.total_joueurs * 15 * (vipRate / 100) * vipPrice * 0.85;
     return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
@@ -661,11 +714,18 @@ function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice) {
 function renderSparklines(range, metrics, finance) {
   sparkline("spark-ccu", metrics.analysis.map(sample => sample.total_joueurs));
   sparkline("spark-sessions", metrics.analysis.map(sample =>
-    sample.total_joueurs === null ? null : sample.total_joueurs * 96
+    sample.total_joueurs === null
+      ? null
+      : sample.total_joueurs * (1440 / finance.sessionDuration)
   ));
   sparkline("spark-fill", metrics.analysis.map(sample => sample.taux_remplissage_pct));
   sparkline("spark-net", trendForProfit(
-    range, finance.rpm, finance.nodeCost, finance.vipRate, finance.vipPrice
+    range,
+    finance.rpm,
+    finance.nodeCost,
+    finance.vipRate,
+    finance.vipPrice,
+    finance.sessionDuration
   ));
 }
 
@@ -704,13 +764,14 @@ function renderTopThree() {
 function verticalMarkers(samples) {
   const byDay = new Map();
   samples.forEach((sample, index) => {
-    const parts = (sample.time || "").split(":");
+    const local = parisDateTime(sample);
+    const parts = local.time.split(":");
     const minute = Number(parts[0]) * 60 + Number(parts[1]);
     if (!Number.isFinite(minute)) return;
     const distance = Math.min(Math.abs(minute - 5), 1440 - Math.abs(minute - 5));
     if (distance > 12) return;
-    const current = byDay.get(sample.date);
-    if (!current || distance < current.distance) byDay.set(sample.date, {index, distance});
+    const current = byDay.get(local.date);
+    if (!current || distance < current.distance) byDay.set(local.date, {index, distance});
   });
   return Array.from(byDay.values(), value => value.index);
 }
@@ -765,7 +826,15 @@ function drawCharts(range, metrics) {
   if (trafficChart) trafficChart.destroy();
   if (hourlyChart) hourlyChart.destroy();
 
-  const labels = range.map(sample => (sample.time || "").slice(0, 5));
+  const labels = range.map(sample => parisDateTime(sample).time.slice(0, 5));
+  const capacityValues = range
+    .map(sample => sample.capacite_totale)
+    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .map(Number);
+  const capacityScale = Math.max(
+    1000,
+    Math.ceil(Math.max(0, ...capacityValues) / 1000) * 1000
+  );
   const markerSet = verticalMarkers(range);
   trafficChart = new Chart($("traffic-chart"), {
     type: "line",
@@ -825,7 +894,7 @@ function drawCharts(range, metrics) {
           callbacks: {
             title(items) {
               const sample = range[items[0].dataIndex];
-              return sample ? sample.label : "";
+              return sample ? parisDateTime(sample).label : "";
             }
           }
         },
@@ -843,24 +912,28 @@ function drawCharts(range, metrics) {
               const sample = range[index];
               const previous = range[index - 1];
               if (!sample) return "";
-              const dayChanged = !previous || sample.date !== previous.date;
+              const local = parisDateTime(sample);
+              const previousDate = previous ? parisDateTime(previous).date : "";
+              const dayChanged = !previous || local.date !== previousDate;
               const tickStep = Math.max(1, Math.ceil(range.length / 24));
               if (!dayChanged && index % tickStep !== 0) return "";
-              return dayChanged ? `${sample.date.slice(5)} ${sample.time.slice(0,5)}` : sample.time.slice(0,5);
+              return dayChanged ? `${local.date.slice(5)} ${local.time.slice(0,5)}` : local.time.slice(0,5);
             },
             font:{size:9}
           }
         },
         y: {
           stacked:true,
-          beginAtZero:true,
+          min:0,
+          max:capacityScale,
           title:{display:true, text:"Joueurs", color:"#91a0b6", font:{size:9}},
           ticks:{color:"#91a0b6", font:{size:9}},
           grid:{color:"rgba(55,72,97,.48)"}
         },
         y1: {
           position:"right",
-          beginAtZero:true,
+          min:0,
+          max:capacityScale,
           title:{display:true, text:"Capacité", color:"#f5a623", font:{size:9}},
           ticks:{color:"#f5a623", font:{size:9}},
           grid:{drawOnChartArea:false}
@@ -903,7 +976,7 @@ function updateDashboard() {
   setText("kpi-sessions", metrics.sessionsPerDay === null ? "N/D" : fmt(metrics.sessionsPerDay,0));
   setText(
     "kpi-sessions-sub",
-    `Durée moyenne : ${metrics.sessionDuration === null ? "N/D" : `${fmt(metrics.sessionDuration,1)} min`}`,
+    `Durée moyenne : ${fmt(metrics.sessionDuration,0)} min`,
   );
 
   setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
@@ -932,7 +1005,13 @@ function updateDashboard() {
   $("result-valuation").title = valuationText;
   setText(
     "coverage-label",
-    `${range.length} relevé(s) · ${range.length ? `${range[0].label} → ${range[range.length - 1].label}` : "Aucune donnée"}`,
+    `${range.length} relevé(s) · Inst. off. : ${
+      metrics.instanceRange
+        ? `${fmt(metrics.instanceRange[0])}–${fmt(metrics.instanceRange[1])}`
+        : "N/D"
+    } · ${range.length
+      ? `${parisDateTime(range[0]).label} → ${parisDateTime(range[range.length - 1]).label}`
+      : "Aucune donnée"} (Paris)`,
   );
 
   renderSparklines(range, metrics, finance);
@@ -944,6 +1023,7 @@ function updateSliderLabels() {
   const nodeCost = Number($("node-cost").value);
   const vipRate = Number($("vip-rate").value);
   const vipPrice = Number($("vip-price").value);
+  const sessionDuration = Number($("session-duration").value);
   setText("rpm-label", euro(rpm,2));
   setText("rpm-value", euro(rpm,2));
   setText("node-cost-label", euro(nodeCost));
@@ -952,6 +1032,29 @@ function updateSliderLabels() {
   setText("vip-value", `${fmt(vipRate,1)} %`);
   setText("vip-price-label", euro(vipPrice,2));
   setText("vip-price-value", euro(vipPrice,2));
+  setText("session-duration-label", `${fmt(sessionDuration)} min`);
+  setText("session-duration-value", `${fmt(sessionDuration)} min`);
+}
+
+function updateTrackerHealth() {
+  const badge = $("tracker-health");
+  const timestamp = DATA.latest_sample && DATA.latest_sample.timestamp;
+  const measuredAt = timestamp ? Date.parse(timestamp) : NaN;
+  if (!Number.isFinite(measuredAt)) {
+    badge.textContent = "Relevé indisponible";
+    badge.classList.add("stale");
+    badge.removeAttribute("title");
+    return;
+  }
+  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - measuredAt) / 60000));
+  const ageLabel = elapsedMinutes < 1
+    ? "à l’instant"
+    : elapsedMinutes < 60
+      ? `il y a ${elapsedMinutes} min`
+      : `il y a ${Math.floor(elapsedMinutes / 60)} h ${elapsedMinutes % 60} min`;
+  badge.textContent = `Dernier relevé : ${ageLabel}`;
+  badge.classList.toggle("stale", elapsedMinutes > 35);
+  badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
 }
 
 function renderStoreSummary() {
@@ -970,14 +1073,16 @@ function renderStoreSummary() {
 renderTopThree();
 renderStoreSummary();
 updateSliderLabels();
-["rpm", "node-cost", "vip-rate", "vip-price"].forEach(id =>
+updateTrackerHealth();
+setInterval(updateTrackerHealth, 30000);
+["rpm", "node-cost", "vip-rate", "vip-price", "session-duration"].forEach(id =>
   $(id).addEventListener("input", () => {
     updateSliderLabels();
     updateDashboard();
   })
 );
 $("period-select").addEventListener("change", updateDashboard);
-setText("coverage-label", `${DATA.sample_count} relevé(s) · ${DATA.coverage_start} → ${DATA.coverage_end}`);
+setText("coverage-label", `${DATA.sample_count} relevé(s) · ${DATA.coverage_start} → ${DATA.coverage_end} (Paris)`);
 updateDashboard();
 </script>
 </body>
@@ -1003,7 +1108,25 @@ def generate_dashboard(output_file=OUTPUT_FILE):
 
 class DashboardRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self):
-        if self.path.split("?", 1)[0] not in ("/", "/index.html"):
+        request_path = self.path.split("?", 1)[0]
+        if request_path == "/vectaria_synthese_20m.csv":
+            csv_path = WORKSPACE / "vectaria_synthese_20m.csv"
+            if not csv_path.is_file():
+                self.send_error(404)
+                return
+            content = csv_path.read_bytes()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/csv; charset=utf-8")
+            self.send_header(
+                "Content-Disposition",
+                'attachment; filename="vectaria_synthese_20m.csv"',
+            )
+            self.send_header("Content-Length", str(len(content)))
+            self.send_header("Cache-Control", "no-store, max-age=0")
+            self.end_headers()
+            self.wfile.write(content)
+            return
+        if request_path not in ("/", "/index.html"):
             self.send_error(404)
             return
         page = render_dashboard().encode("utf-8")

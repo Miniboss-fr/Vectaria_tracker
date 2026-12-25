@@ -1,8 +1,6 @@
 name: Vectaria tracker
 
 on:
-  schedule:
-    - cron: "*/20 * * * *"
   workflow_dispatch:
 
 permissions:
