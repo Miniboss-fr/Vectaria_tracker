@@ -503,5 +503,20 @@
     "mode": "survival",
     "serverName": "guest-server-tllqx-j7tzl",
     "echecs_consecutifs": 0
+  },
+  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7583": {
+    "mode": "survival",
+    "serverName": "guest-server-tllqx-75pr8",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-47cb3251452418a5.gm.vectaria.io:7445": {
+    "mode": "creative",
+    "serverName": "guest-server-tllqx-w6vkj",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7328": {
+    "mode": "creative",
+    "serverName": "guest-server-tllqx-lxgvf",
+    "echecs_consecutifs": 0
   }
 }
