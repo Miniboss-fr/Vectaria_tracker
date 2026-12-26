@@ -324,12 +324,14 @@ def build_dashboard_data():
                 stats = server_totals.setdefault(server["key"], {
                     "name_counts": Counter(),
                     "mode_counts": Counter(),
+                    "kind_counts": Counter(),
                     "players_total": 0.0,
                     "players_peak": 0.0,
                     "capacity_total": 0.0,
                 })
                 stats["name_counts"][server["name"]] += 1
                 stats["mode_counts"][server["mode_or_tags"]] += 1
+                stats["kind_counts"][server["kind"]] += 1
                 stats["players_total"] += server["players"]
                 stats["players_peak"] = max(stats["players_peak"], server["players"])
                 if server["capacity"] is not None:
@@ -346,6 +348,7 @@ def build_dashboard_data():
             server_leader_24h = {
                 "name": leader_stats["name_counts"].most_common(1)[0][0],
                 "mode_or_tags": leader_stats["mode_counts"].most_common(1)[0][0],
+                "kind": leader_stats["kind_counts"].most_common(1)[0][0],
                 "average_players": leader_stats["players_total"] / len(recent_snapshot_keys),
                 "peak_players": leader_stats["players_peak"],
                 "fill_pct": (
@@ -742,19 +745,19 @@ HTML_TEMPLATE = r"""<!doctype html>
     <div class="sim-controls">
       <h2 class="sim-title"><span class="panel-icon" aria-hidden="true">▦</span>Simulateur Financier</h2>
       <label class="slider-row" for="rpm">
-        <span class="slider-label">RPM Net : <span id="rpm-label">1,40 €</span></span>
-        <input id="rpm" type="range" min="0.5" max="3" step="0.1" value="1.4" style="--slider-color:var(--blue)">
-        <output class="slider-value" id="rpm-value">1,40 €</output>
+        <span class="slider-label">RPM Net : <span id="rpm-label">0,50 €</span></span>
+        <input id="rpm" type="range" min="0.5" max="3" step="0.1" value="0.5" style="--slider-color:var(--blue)">
+        <output class="slider-value" id="rpm-value">0,50 €</output>
       </label>
       <label class="slider-row" for="node-cost">
-        <span class="slider-label">Coût/Nœud : <span id="node-cost-label">250 €</span></span>
-        <input id="node-cost" type="range" min="100" max="500" step="10" value="250" style="--slider-color:var(--cyan)">
-        <output class="slider-value" id="node-cost-value">250 €</output>
+        <span class="slider-label">Coût/Nœud : <span id="node-cost-label">300 €</span></span>
+        <input id="node-cost" type="range" min="100" max="500" step="10" value="300" style="--slider-color:var(--cyan)">
+        <output class="slider-value" id="node-cost-value">300 €</output>
       </label>
       <label class="slider-row" for="vip-rate">
-        <span class="slider-label">Taux joueurs VIP : <span id="vip-label">1,0 %</span></span>
-        <input id="vip-rate" type="range" min="0" max="2" step="0.05" value="0.20" style="--slider-color:var(--purple)">
-        <output class="slider-value" id="vip-value">0,20 %</output>
+        <span class="slider-label">Taux joueurs VIP : <span id="vip-label">0,08 %</span></span>
+        <input id="vip-rate" type="range" min="0" max="2" step="0.02" value="0.08" style="--slider-color:var(--purple)">
+        <output class="slider-value" id="vip-value">0,08 %</output>
         <small class="vip-estimate" id="vip-subscriber-estimate">Abonnés VIP estimés / mois : N/D</small>
       </label>
       <label class="slider-row" for="vip-price">
@@ -1053,18 +1056,26 @@ function renderServerLeader() {
     setText("server-leader-meta", "Mode/tags : N/D • Pic : N/D • Remplissage : N/D");
     return;
   }
+  const serverType = leader.kind === "custom" ? "Custom" : "Official";
+  const modeOrTags = leader.kind === "custom"
+    ? leader.mode_or_tags
+        .split(",")
+        .map(tag => tag.trim())
+        .filter(tag => tag && tag.toLowerCase() !== "official")
+        .join(", ") || "N/D"
+    : leader.mode_or_tags;
   setText("server-leader-name", leader.name);
   setText("server-leader-average", `${fmt(leader.average_players,1)} j moy.`);
   setText(
     "server-leader-meta",
-    `${leader.mode_or_tags} • Pic ${fmt(leader.peak_players)} • Rempl. ${
+    `${serverType} • ${modeOrTags} • Pic ${fmt(leader.peak_players)} • Rempl. ${
       leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
     }`,
   );
   $("server-leader-24h").title =
-    `${leader.name} (${leader.mode_or_tags}) : ${fmt(leader.average_players,1)} joueurs moyens sur 24 h.`;
+    `${leader.name} (${serverType} • ${modeOrTags}) : ${fmt(leader.average_players,1)} joueurs moyens sur 24 h.`;
   $("server-leader-meta").title =
-    `Mode/tags : ${leader.mode_or_tags} • Pic 24 h : ${fmt(leader.peak_players)} joueurs • Remplissage moyen : ${
+    `${serverType} • ${leader.kind === "custom" ? "Tags" : "Mode"} : ${modeOrTags} • Pic 24 h : ${fmt(leader.peak_players)} joueurs • Remplissage moyen : ${
       leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
     }`;
 }
@@ -1159,13 +1170,23 @@ function drawCharts(range, metrics) {
   );
   const pokiValues = range
     .map(sample => sample.poki_realtime_users)
-    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .filter(value =>
+      value !== null
+      && value !== undefined
+      && value !== ""
+      && Number.isFinite(Number(value))
+      && Number(value) > 0
+    )
     .map(Number);
   const sharedScale = Math.max(
     capacityScale,
     Math.ceil(Math.max(0, ...pokiValues) / 1000) * 1000
   );
   const markerSet = verticalMarkers(range);
+  const moyenne_24h = Number.isFinite(metrics.average24h)
+    ? metrics.average24h
+    : null;
+  const moyenne24hData = Array.from({length:range.length}, () => moyenne_24h);
   trafficChart = new Chart($("traffic-chart"), {
     type: "line",
     data: {
@@ -1209,9 +1230,16 @@ function drawCharts(range, metrics) {
         },
         {
           label: "Poki Realtime Users",
-          data: range.map(sample =>
-            sample.poki_realtime_users > 0 ? sample.poki_realtime_users : null
-          ),
+          data: range.map(sample => {
+            const value = sample.poki_realtime_users;
+            return value === null
+              || value === undefined
+              || value === ""
+              || !Number.isFinite(Number(value))
+              || Number(value) <= 0
+              ? null
+              : Number(value);
+          }),
           borderColor: "#2bd692",
           backgroundColor: "#2bd692",
           borderDash: [3, 5],
@@ -1224,7 +1252,7 @@ function drawCharts(range, metrics) {
         },
         {
           label: "Moyenne joueurs 24h",
-          data: range.map(() => metrics.average24h),
+          data: moyenne24hData,
           borderColor: "rgba(255, 255, 255, 0.45)",
           backgroundColor: "rgba(255, 255, 255, 0.45)",
           borderDash: [3, 4],
