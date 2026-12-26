@@ -14,6 +14,8 @@ from tracker_common import configure_logging, create_http_session, ensure_csv_sc
 
 
 API_BASE = "https://" + "api.vectaria.io/v2"
+POKI_API_URL = "https://realtime.poki.com/estimate/metrics"
+POKI_GAME_ID = "e00d1cab-5c0c-46e5-8f15-e409e1215622"
 MODES_OFFICIELS = {"peaceful": "PVP_PVE", "survival": "PVP", "creative": "Creative"}
 DECOUVERTES_PAR_CYCLE = 6
 INTERVALLE_CIBLE_MIN = 20
@@ -33,6 +35,15 @@ HEADERS = {
 }
 
 SESSION = create_http_session(HEADERS)
+POKI_SESSION = requests.Session()
+POKI_SESSION.headers.update({
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) "
+        "AppleWebKit/537.36 (KHTML, like Gecko) "
+        "Chrome/131.0.0.0 Safari/537.36"
+    ),
+    "Accept": "application/json",
+})
 LOGGER = logging.getLogger("vectaria_tracker")
 SYNTH_HEADERS = [
     "date_locale", "heure_locale", "timestamp_utc", "total_joueurs",
@@ -41,7 +52,27 @@ SYNTH_HEADERS = [
     "capacite_totale", "taux_remplissage_pct", "vues_cumulees_custom",
     "sessions_custom_delta", "taux_remplissage_officiels_pct",
     "taux_remplissage_custom_pct",
+    "poki_realtime_users",
 ]
+
+
+def interroger_poki():
+    try:
+        response = POKI_SESSION.get(
+            POKI_API_URL,
+            params={"game_ids": POKI_GAME_ID},
+            timeout=8,
+        )
+        response.raise_for_status()
+        data = response.json()
+        users = data.get("users") if isinstance(data, dict) else None
+        value = users.get(POKI_GAME_ID) if isinstance(users, dict) else None
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        LOGGER.warning("Réponse Poki sans valeur entière pour le jeu %s.", POKI_GAME_ID)
+    except (requests.RequestException, ValueError, TypeError, AttributeError) as error:
+        LOGGER.warning("Échec temporaire de lecture de l'audience Poki : %s", error)
+    return ""
 
 
 def extraire_noeud(uri):
@@ -116,6 +147,7 @@ def collecter_serveurs():
     maintenant_loc = datetime.now()
     timestamp_utc = maintenant_utc.isoformat()
     LOGGER.info("Relevé serveurs et joueurs.")
+    poki_realtime_users = interroger_poki()
 
     lignes = []
     cache_officiels = charger_json(FICHIER_CACHE, {})
@@ -293,6 +325,7 @@ def collecter_serveurs():
             total_cap, taux_remplissage,
             vues_custom_totales if vues_custom_totales is not None else "",
             sessions_custom_delta, taux_officiels, taux_custom,
+            poki_realtime_users,
         ])
 
     duree_sec = time.perf_counter() - debut

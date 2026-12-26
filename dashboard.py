@@ -113,6 +113,12 @@ def build_store_insights(skins, daily_rows, now=None):
         if created_at >= month_start and creator_id:
             month_creators[str(creator_id)] += 1
 
+    recent_prices = [
+        float(skin["price"])
+        for skin in recent_skins
+        if isinstance(skin.get("price"), (int, float))
+        and not isinstance(skin.get("price"), bool)
+    ]
     recent_3d = sum(
         1
         for skin in recent_skins
@@ -146,6 +152,7 @@ def build_store_insights(skins, daily_rows, now=None):
         "active_creators_3plus_pct": active_creators_3plus_pct,
         "skins_per_week_30d": len(recent_skins) * 7 / 30 if skins else None,
         "share_3d_30d_pct": recent_3d / len(recent_skins) * 100 if recent_skins else None,
+        "median_price_30d": statistics.median(recent_prices) if recent_prices else None,
         "catalog_price_shares": {
             band: (
                 catalog_price_counts.get(band, 0) / priced_catalog_count * 100
@@ -223,7 +230,7 @@ def build_dashboard_data():
     fields = (
         "total_joueurs", "joueurs_officiels", "joueurs_custom",
         "instances_officielles", "noeuds_physiques", "capacite_totale",
-        "taux_remplissage_pct",
+        "taux_remplissage_pct", "poki_realtime_users",
     )
     for row in summary:
         moment = parse_timestamp(row)
@@ -489,6 +496,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #25334a; border-radius: 6px; background: #111a29; }
     .store-metric-label { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
     .store-metric-value { overflow: hidden; color: #dce7f6; font-size: 10px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .store-metric-note { overflow: hidden; color: #91a0b6; font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
     .vip-estimate { grid-column: 1 / -1; margin-top: -4px; padding-left: 2px; color: #b7a5d2; font-size: 9px; line-height: 1.2; }
     .simulator { display: grid; grid-template-columns: minmax(370px, .92fr) minmax(0, 1.08fr); gap: 14px; align-items: stretch; padding: 10px 13px; min-height: 0; }
     .sim-controls { display: grid; align-content: center; gap: 5px; min-width: 0; }
@@ -627,8 +635,9 @@ HTML_TEMPLATE = r"""<!doctype html>
           <span class="store-metric-value" id="store-publishing">N/D</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Catalogue : gratuit / accessible / prestige</span>
-          <span class="store-metric-value" id="store-price-bands">N/D</span>
+          <span class="store-metric-label">Prix médian (30 j) • équiv. vidéos récompensées</span>
+          <span class="store-metric-value" id="store-median-coupons">N/D</span>
+          <span class="store-metric-note" id="store-price-bands">Catalogue G/A/P : N/D</span>
         </div>
         <div class="store-metric">
           <span class="store-metric-label">Top créateur du mois</span>
@@ -653,8 +662,8 @@ HTML_TEMPLATE = r"""<!doctype html>
       </label>
       <label class="slider-row" for="vip-rate">
         <span class="slider-label">Taux joueurs VIP : <span id="vip-label">1,0 %</span></span>
-        <input id="vip-rate" type="range" min="0" max="5" step="0.1" value="1.0" style="--slider-color:var(--purple)">
-        <output class="slider-value" id="vip-value">1,0 %</output>
+        <input id="vip-rate" type="range" min="0" max="2" step="0.05" value="0.20" style="--slider-color:var(--purple)">
+        <output class="slider-value" id="vip-value">0,20 %</output>
         <small class="vip-estimate" id="vip-subscriber-estimate">Abonnés VIP estimés / mois : N/D</small>
       </label>
       <label class="slider-row" for="vip-price">
@@ -683,7 +692,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × (1 440 / durée); CA pub ajusté au temps joué. VIP estimés sur 3,5 sessions/mois/MAU, prix net après 15 % de frais.</footer>
+  <footer class="note">* Sessions/jour = CCU × (1 440 / durée); MAU estimés à 115 × CCU moyen. Revenus VIP nets de 15 % de frais.</footer>
 </main>
 
 <script>
@@ -842,7 +851,7 @@ function financials(metrics) {
     : monthlySessions * effectiveRpm / 1000;
   const estimatedMau = metrics.sessionsPerDay === null
     ? null
-    : metrics.sessionsPerDay * 30 / 3.5;
+    : metrics.ccu * 115;
   const vipSubscribers = estimatedMau === null
     ? null
     : estimatedMau * (vipRate / 100);
@@ -870,8 +879,7 @@ function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration
     const monthlySessions = playerHoursMonth * (60 / sessionDuration);
     const effectiveRpm = rpm * (sessionDuration / 15);
     const advertising = monthlySessions * effectiveRpm / 1000;
-    const sessionsPerDay = sample.total_joueurs * (1440 / sessionDuration);
-    const estimatedMau = sessionsPerDay * 30 / 3.5;
+    const estimatedMau = sample.total_joueurs * 115;
     const vip = estimatedMau * (vipRate / 100) * vipPrice * 0.85;
     return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
   });
@@ -1001,6 +1009,14 @@ function drawCharts(range, metrics) {
     1000,
     Math.ceil(Math.max(0, ...capacityValues) / 1000) * 1000
   );
+  const pokiValues = range
+    .map(sample => sample.poki_realtime_users)
+    .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+    .map(Number);
+  const sharedScale = Math.max(
+    capacityScale,
+    Math.ceil(Math.max(0, ...pokiValues) / 1000) * 1000
+  );
   const markerSet = verticalMarkers(range);
   trafficChart = new Chart($("traffic-chart"), {
     type: "line",
@@ -1042,6 +1058,18 @@ function drawCharts(range, metrics) {
           borderWidth: 2,
           tension: .28,
           yAxisID: "y1"
+        },
+        {
+          label: "Poki Realtime Users",
+          data: range.map(sample => sample.poki_realtime_users),
+          borderColor: "#2bd692",
+          backgroundColor: "#2bd692",
+          borderDash: [3, 5],
+          fill: false,
+          pointRadius: 0,
+          borderWidth: 2,
+          tension: 0,
+          yAxisID: "y"
         }
       ]
     },
@@ -1091,7 +1119,7 @@ function drawCharts(range, metrics) {
         y: {
           stacked:true,
           min:0,
-          max:capacityScale,
+          max:sharedScale,
           title:{display:true, text:"Joueurs", color:"#91a0b6", font:{size:9}},
           ticks:{color:"#91a0b6", font:{size:9}},
           grid:{color:"rgba(55,72,97,.48)"}
@@ -1099,7 +1127,7 @@ function drawCharts(range, metrics) {
         y1: {
           position:"right",
           min:0,
-          max:capacityScale,
+          max:sharedScale,
           title:{display:true, text:"Capacité", color:"#f5a623", font:{size:9}},
           ticks:{color:"#f5a623", font:{size:9}},
           grid:{drawOnChartArea:false}
@@ -1201,8 +1229,8 @@ function updateSliderLabels() {
   setText("rpm-value", euro(rpm,2));
   setText("node-cost-label", euro(nodeCost));
   setText("node-cost-value", euro(nodeCost));
-  setText("vip-label", `${fmt(vipRate,1)} %`);
-  setText("vip-value", `${fmt(vipRate,1)} %`);
+  setText("vip-label", `${fmt(vipRate,2)} %`);
+  setText("vip-value", `${fmt(vipRate,2)} %`);
   setText("vip-price-label", euro(vipPrice,2));
   setText("vip-price-value", euro(vipPrice,2));
   setText("session-duration-label", `${fmt(sessionDuration)} min`);
@@ -1257,11 +1285,25 @@ function renderStoreInsights() {
   const freeShare = priceShares.free;
   const accessibleShare = priceShares.accessible;
   const prestigeShare = priceShares.prestige;
+  const medianPrice = store.median_price_30d;
+  const rewardedVideos = medianPrice === null || medianPrice === undefined
+    ? null
+    : Math.ceil(medianPrice / 10);
+  setText(
+    "store-median-coupons",
+    medianPrice === null || medianPrice === undefined
+      ? "N/D"
+      : `${fmt(medianPrice,1)} coupons • ≈${fmt(rewardedVideos)} pubs`,
+  );
+  $("store-median-coupons").title =
+    medianPrice === null || medianPrice === undefined
+      ? "Prix médian indisponible pour les skins publiés au cours des 30 derniers jours."
+      : `Prix médian des skins publiés sur 30 jours; estimation basée sur 10 coupons par publicité récompensée.`;
   setText(
     "store-price-bands",
     freeShare === null || freeShare === undefined
-      ? "N/D"
-      : `${fmt(freeShare,1)} % / ${fmt(accessibleShare,1)} % / ${fmt(prestigeShare,1)} %`,
+      ? "Catalogue G/A/P : N/D"
+      : `Catalogue G/A/P : ${fmt(freeShare,1)} / ${fmt(accessibleShare,1)} / ${fmt(prestigeShare,1)} %`,
   );
   $("store-price-bands").title =
     `Répartition de ${fmt(store.priced_catalog_count)} skins tarifés : gratuit à 0, accessible de 1 à 50, prestige au-dessus de 50 coupons.`;
