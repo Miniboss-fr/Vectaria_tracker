@@ -32,7 +32,7 @@
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) 184px 12px;
+      grid-template-rows: 44px 104px minmax(0, 1fr) 204px 12px;
       gap: 10px;
       padding: 12px;
       min-height: 0;
@@ -141,7 +141,7 @@
     .panel-subtitle { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
     .traffic-panel { display: flex; flex-direction: column; min-height: 0; }
     .traffic-chart-wrap { position: relative; flex: 1; min-height: 0; }
-    .ugc-panel { display: grid; grid-template-rows: auto minmax(100px, 1fr) auto auto; min-height: 0; }
+    .ugc-panel { display: grid; grid-template-rows: auto minmax(90px, 1fr) auto auto; min-height: 0; }
     .hourly-wrap { position: relative; min-height: 0; }
     .hourly-legend { display: flex; justify-content: center; gap: 16px; color: var(--muted); font-size: 10px; margin: -1px 0 3px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -154,7 +154,11 @@
     .rank { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #a9bdff; background: #24365d; font-size: 10px; font-weight: 800; }
     .server-name { overflow: hidden; color: #dce5f2; text-overflow: ellipsis; white-space: nowrap; }
     .server-share { color: #bac6d8; text-align: right; font-variant-numeric: tabular-nums; }
-    .store-line { overflow: hidden; padding-top: 6px; border-top: 1px solid var(--line); color: #d3deeb; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .store-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; padding-top: 6px; border-top: 1px solid var(--line); }
+    .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #25334a; border-radius: 6px; background: #111a29; }
+    .store-metric-label { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+    .store-metric-value { overflow: hidden; color: #dce7f6; font-size: 10px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .vip-estimate { grid-column: 1 / -1; margin-top: -4px; padding-left: 2px; color: #b7a5d2; font-size: 9px; line-height: 1.2; }
     .simulator { display: grid; grid-template-columns: minmax(370px, .92fr) minmax(0, 1.08fr); gap: 14px; align-items: stretch; padding: 10px 13px; min-height: 0; }
     .sim-controls { display: grid; align-content: center; gap: 5px; min-width: 0; }
     .sim-title { display: flex; align-items: center; gap: 8px; margin: 0 0 1px; font-size: 14px; }
@@ -177,7 +181,7 @@
       body { height: auto; min-height: 100%; overflow: auto; }
       main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto auto; }
       .middle { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); min-height: 440px; }
-      .simulator { min-height: 184px; }
+      .simulator { min-height: 204px; }
     }
     @media (max-width: 760px) {
       main { display: flex; flex-direction: column; padding: 10px; }
@@ -282,7 +286,24 @@
         </div>
         <ol class="top3-list" id="top3-list"></ol>
       </div>
-      <div class="store-line" id="store-summary">UGC Store : N/D</div>
+      <div class="store-insights" aria-label="Indicateurs de la boutique UGC">
+        <div class="store-metric">
+          <span class="store-metric-label">Créateurs actifs (30 j) / historique • ≥3 skins</span>
+          <span class="store-metric-value" id="store-creators">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Publications / sem. (30 j) • modèles .glb</span>
+          <span class="store-metric-value" id="store-publishing">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Catalogue : gratuit / accessible / prestige</span>
+          <span class="store-metric-value" id="store-price-bands">N/D</span>
+        </div>
+        <div class="store-metric">
+          <span class="store-metric-label">Top créateur du mois</span>
+          <span class="store-metric-value" id="store-top-creator">N/D</span>
+        </div>
+      </div>
     </aside>
   </section>
 
@@ -303,6 +324,7 @@
         <span class="slider-label">Taux joueurs VIP : <span id="vip-label">1,0 %</span></span>
         <input id="vip-rate" type="range" min="0" max="5" step="0.1" value="1.0" style="--slider-color:var(--purple)">
         <output class="slider-value" id="vip-value">1,0 %</output>
+        <small class="vip-estimate" id="vip-subscriber-estimate">Abonnés VIP estimés / mois : N/D</small>
       </label>
       <label class="slider-row" for="vip-price">
         <span class="slider-label">Prix VIP : <span id="vip-price-label">9,99 €</span></span>
@@ -330,11 +352,11 @@
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × (1 440 / durée de session); données horaires en Europe/Paris. VIP estimés sur 15 × CCU moyen, prix net après 15 % de frais.</footer>
+  <footer class="note">* Sessions/jour = CCU × (1 440 / durée); CA pub ajusté au temps joué. VIP estimés sur 3,5 sessions/mois/MAU, prix net après 15 % de frais.</footer>
 </main>
 
 <script>
-const DATA = {"generated_at":"2026-12-25 22:01:46 UTC","samples":[{"timestamp":"2026-12-25T09:40:00.988437+00:00","date":"2026-12-25","time":"09:40:00","label":"2026-12-25 09:40 UTC","total_joueurs":250.0,"joueurs_officiels":250.0,"joueurs_custom":0.0,"instances_officielles":11.0,"noeuds_physiques":4.0,"capacite_totale":275.0,"taux_remplissage_pct":90.9,"warmup_excluded":true},{"timestamp":"2026-12-25T09:56:01.730038+00:00","date":"2026-12-25","time":"09:56:01","label":"2026-12-25 09:56 UTC","total_joueurs":926.0,"joueurs_officiels":590.0,"joueurs_custom":336.0,"instances_officielles":28.0,"noeuds_physiques":9.0,"capacite_totale":2150.0,"taux_remplissage_pct":43.1,"warmup_excluded":true},{"timestamp":"2026-12-25T10:14:44.443166+00:00","date":"2026-12-25","time":"10:14:44","label":"2026-12-25 10:14 UTC","total_joueurs":1264.0,"joueurs_officiels":924.0,"joueurs_custom":340.0,"instances_officielles":41.0,"noeuds_physiques":11.0,"capacite_totale":2475.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},{"timestamp":"2026-12-25T10:34:44.459774+00:00","date":"2026-12-25","time":"10:34:44","label":"2026-12-25 10:34 UTC","total_joueurs":1457.0,"joueurs_officiels":1100.0,"joueurs_custom":357.0,"instances_officielles":50.0,"noeuds_physiques":11.0,"capacite_totale":2700.0,"taux_remplissage_pct":54.0,"warmup_excluded":false},{"timestamp":"2026-12-25T10:54:44.470502+00:00","date":"2026-12-25","time":"10:54:44","label":"2026-12-25 10:54 UTC","total_joueurs":1517.0,"joueurs_officiels":1148.0,"joueurs_custom":369.0,"instances_officielles":54.0,"noeuds_physiques":11.0,"capacite_totale":2800.0,"taux_remplissage_pct":54.2,"warmup_excluded":false},{"timestamp":"2026-12-25T11:14:44.479931+00:00","date":"2026-12-25","time":"11:14:44","label":"2026-12-25 11:14 UTC","total_joueurs":1602.0,"joueurs_officiels":1234.0,"joueurs_custom":368.0,"instances_officielles":59.0,"noeuds_physiques":11.0,"capacite_totale":2925.0,"taux_remplissage_pct":54.8,"warmup_excluded":false},{"timestamp":"2026-12-25T11:34:44.486850+00:00","date":"2026-12-25","time":"11:34:44","label":"2026-12-25 11:34 UTC","total_joueurs":1849.0,"joueurs_officiels":1465.0,"joueurs_custom":384.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":58.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:54:44.493397+00:00","date":"2026-12-25","time":"11:54:44","label":"2026-12-25 11:54 UTC","total_joueurs":1924.0,"joueurs_officiels":1557.0,"joueurs_custom":367.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:57:01.133570+00:00","date":"2026-12-25","time":"11:57:01","label":"2026-12-25 11:57 UTC","total_joueurs":1914.0,"joueurs_officiels":1529.0,"joueurs_custom":385.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.3,"warmup_excluded":false},{"timestamp":"2026-12-25T12:08:01.381597+00:00","date":"2026-12-25","time":"12:08:01","label":"2026-12-25 12:08 UTC","total_joueurs":2006.0,"joueurs_officiels":1633.0,"joueurs_custom":373.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":59.4,"warmup_excluded":false},{"timestamp":"2026-12-25T14:56:59.849208+00:00","date":"2026-12-25","time":"14:56:59","label":"2026-12-25 14:56 UTC","total_joueurs":2242.0,"joueurs_officiels":1747.0,"joueurs_custom":495.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":66.4,"warmup_excluded":false},{"timestamp":"2026-12-25T20:05:18.001719+00:00","date":"2026-12-25","time":"20:05:18","label":"2026-12-25 20:05 UTC","total_joueurs":1774.0,"joueurs_officiels":1373.0,"joueurs_custom":401.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":55.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:15:48.952619+00:00","date":"2026-12-25","time":"21:15:48","label":"2026-12-25 21:15 UTC","total_joueurs":1652.0,"joueurs_officiels":1305.0,"joueurs_custom":347.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":52.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:16:46.224481+00:00","date":"2026-12-25","time":"21:16:46","label":"2026-12-25 21:16 UTC","total_joueurs":1683.0,"joueurs_officiels":1342.0,"joueurs_custom":341.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":52.6,"warmup_excluded":false},{"timestamp":"2026-12-25T21:31:08.718360+00:00","date":"2026-12-25","time":"21:31:08","label":"2026-12-25 21:31 UTC","total_joueurs":1682.0,"joueurs_officiels":1348.0,"joueurs_custom":334.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":51.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:45:56.730913+00:00","date":"2026-12-25","time":"21:45:56","label":"2026-12-25 21:45 UTC","total_joueurs":1630.0,"joueurs_officiels":1317.0,"joueurs_custom":313.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":49.8,"warmup_excluded":false},{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false}],"sample_count":17,"coverage_start":"2026-12-25 09:40 UTC","coverage_end":"2026-12-25 22:01 UTC","coverage_days":1,"median_instances":70.0,"warmup_excluded_samples":2,"latest_sample":{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},"custom_players":319.0,"top3_custom":[{"name":"PL | Creative","players":75.0,"share_pct":23.5},{"name":"Desolation","players":55.0,"share_pct":17.2},{"name":"CMG | FUN","players":29.0,"share_pct":9.1}],"top3_custom_share_pct":49.8,"store":[{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}],"latest_store":{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}};
+const DATA = {"generated_at":"2026-12-25 22:33:07 UTC","samples":[{"timestamp":"2026-12-25T09:40:00.988437+00:00","date":"2026-12-25","time":"09:40:00","label":"2026-12-25 09:40 UTC","total_joueurs":250.0,"joueurs_officiels":250.0,"joueurs_custom":0.0,"instances_officielles":11.0,"noeuds_physiques":4.0,"capacite_totale":275.0,"taux_remplissage_pct":90.9,"warmup_excluded":true},{"timestamp":"2026-12-25T09:56:01.730038+00:00","date":"2026-12-25","time":"09:56:01","label":"2026-12-25 09:56 UTC","total_joueurs":926.0,"joueurs_officiels":590.0,"joueurs_custom":336.0,"instances_officielles":28.0,"noeuds_physiques":9.0,"capacite_totale":2150.0,"taux_remplissage_pct":43.1,"warmup_excluded":true},{"timestamp":"2026-12-25T10:14:44.443166+00:00","date":"2026-12-25","time":"10:14:44","label":"2026-12-25 10:14 UTC","total_joueurs":1264.0,"joueurs_officiels":924.0,"joueurs_custom":340.0,"instances_officielles":41.0,"noeuds_physiques":11.0,"capacite_totale":2475.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},{"timestamp":"2026-12-25T10:34:44.459774+00:00","date":"2026-12-25","time":"10:34:44","label":"2026-12-25 10:34 UTC","total_joueurs":1457.0,"joueurs_officiels":1100.0,"joueurs_custom":357.0,"instances_officielles":50.0,"noeuds_physiques":11.0,"capacite_totale":2700.0,"taux_remplissage_pct":54.0,"warmup_excluded":false},{"timestamp":"2026-12-25T10:54:44.470502+00:00","date":"2026-12-25","time":"10:54:44","label":"2026-12-25 10:54 UTC","total_joueurs":1517.0,"joueurs_officiels":1148.0,"joueurs_custom":369.0,"instances_officielles":54.0,"noeuds_physiques":11.0,"capacite_totale":2800.0,"taux_remplissage_pct":54.2,"warmup_excluded":false},{"timestamp":"2026-12-25T11:14:44.479931+00:00","date":"2026-12-25","time":"11:14:44","label":"2026-12-25 11:14 UTC","total_joueurs":1602.0,"joueurs_officiels":1234.0,"joueurs_custom":368.0,"instances_officielles":59.0,"noeuds_physiques":11.0,"capacite_totale":2925.0,"taux_remplissage_pct":54.8,"warmup_excluded":false},{"timestamp":"2026-12-25T11:34:44.486850+00:00","date":"2026-12-25","time":"11:34:44","label":"2026-12-25 11:34 UTC","total_joueurs":1849.0,"joueurs_officiels":1465.0,"joueurs_custom":384.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":58.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:54:44.493397+00:00","date":"2026-12-25","time":"11:54:44","label":"2026-12-25 11:54 UTC","total_joueurs":1924.0,"joueurs_officiels":1557.0,"joueurs_custom":367.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.7,"warmup_excluded":false},{"timestamp":"2026-12-25T11:57:01.133570+00:00","date":"2026-12-25","time":"11:57:01","label":"2026-12-25 11:57 UTC","total_joueurs":1914.0,"joueurs_officiels":1529.0,"joueurs_custom":385.0,"instances_officielles":71.0,"noeuds_physiques":11.0,"capacite_totale":3225.0,"taux_remplissage_pct":59.3,"warmup_excluded":false},{"timestamp":"2026-12-25T12:08:01.381597+00:00","date":"2026-12-25","time":"12:08:01","label":"2026-12-25 12:08 UTC","total_joueurs":2006.0,"joueurs_officiels":1633.0,"joueurs_custom":373.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":59.4,"warmup_excluded":false},{"timestamp":"2026-12-25T14:56:59.849208+00:00","date":"2026-12-25","time":"14:56:59","label":"2026-12-25 14:56 UTC","total_joueurs":2242.0,"joueurs_officiels":1747.0,"joueurs_custom":495.0,"instances_officielles":77.0,"noeuds_physiques":11.0,"capacite_totale":3375.0,"taux_remplissage_pct":66.4,"warmup_excluded":false},{"timestamp":"2026-12-25T20:05:18.001719+00:00","date":"2026-12-25","time":"20:05:18","label":"2026-12-25 20:05 UTC","total_joueurs":1774.0,"joueurs_officiels":1373.0,"joueurs_custom":401.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":55.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:15:48.952619+00:00","date":"2026-12-25","time":"21:15:48","label":"2026-12-25 21:15 UTC","total_joueurs":1652.0,"joueurs_officiels":1305.0,"joueurs_custom":347.0,"instances_officielles":68.0,"noeuds_physiques":11.0,"capacite_totale":3150.0,"taux_remplissage_pct":52.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:16:46.224481+00:00","date":"2026-12-25","time":"21:16:46","label":"2026-12-25 21:16 UTC","total_joueurs":1683.0,"joueurs_officiels":1342.0,"joueurs_custom":341.0,"instances_officielles":70.0,"noeuds_physiques":11.0,"capacite_totale":3200.0,"taux_remplissage_pct":52.6,"warmup_excluded":false},{"timestamp":"2026-12-25T21:31:08.718360+00:00","date":"2026-12-25","time":"21:31:08","label":"2026-12-25 21:31 UTC","total_joueurs":1682.0,"joueurs_officiels":1348.0,"joueurs_custom":334.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":51.4,"warmup_excluded":false},{"timestamp":"2026-12-25T21:45:56.730913+00:00","date":"2026-12-25","time":"21:45:56","label":"2026-12-25 21:45 UTC","total_joueurs":1630.0,"joueurs_officiels":1317.0,"joueurs_custom":313.0,"instances_officielles":73.0,"noeuds_physiques":11.0,"capacite_totale":3275.0,"taux_remplissage_pct":49.8,"warmup_excluded":false},{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false}],"sample_count":17,"coverage_start":"2026-12-25 09:40 UTC","coverage_end":"2026-12-25 22:01 UTC","coverage_days":1,"median_instances":70.0,"warmup_excluded_samples":2,"latest_sample":{"timestamp":"2026-12-25T22:01:04.266368+00:00","date":"2026-12-25","time":"22:01:04","label":"2026-12-25 22:01 UTC","total_joueurs":1700.0,"joueurs_officiels":1381.0,"joueurs_custom":319.0,"instances_officielles":75.0,"noeuds_physiques":11.0,"capacite_totale":3325.0,"taux_remplissage_pct":51.1,"warmup_excluded":false},"custom_players":319.0,"top3_custom":[{"name":"PL | Creative","players":75.0,"share_pct":23.5},{"name":"Desolation","players":55.0,"share_pct":17.2},{"name":"CMG | FUN","players":29.0,"share_pct":9.1}],"top3_custom_share_pct":49.8,"store":[{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0}],"latest_store":{"date":"2026-12-25","total_skins":3644.0,"new_skins":0.0,"skins_2d":1484.0,"skins_3d":2160.0},"store_insights":{"active_creators_30d":103,"historical_creators":326.0,"active_creators_3plus_count":41,"active_creators_3plus_pct":39.80582524271845,"skins_per_week_30d":84.46666666666667,"share_3d_30d_pct":57.73480662983425,"catalog_price_shares":{"free":2.305159165751921,"accessible":92.64544456641055,"prestige":5.049396267837541},"priced_catalog_count":3644,"top_creator_month":"*_Nauki_*","top_creator_month_skins":23,"recent_skin_count":362}};
 const $ = id => document.getElementById(id);
 const samples = DATA.samples || [];
 const fmt = (value, digits=0) => {
@@ -477,18 +499,32 @@ function financials(metrics) {
   const vipRate = Number($("vip-rate").value);
   const vipPrice = Number($("vip-price").value);
   const vipNetPrice = vipPrice * 0.85;
-  const adRevenue = metrics.sessionsPerDay === null
+  const playerHoursMonth = metrics.ccu === null
+    ? null
+    : metrics.ccu * 24 * 30;
+  const monthlySessions = playerHoursMonth === null
+    ? null
+    : playerHoursMonth * (60 / metrics.sessionDuration);
+  const effectiveRpm = rpm * (metrics.sessionDuration / 15);
+  const adRevenue = monthlySessions === null
     ? 0
-    : metrics.sessionsPerDay * 30 * rpm / 1000;
-  const vipRevenue = metrics.ccu === null
+    : monthlySessions * effectiveRpm / 1000;
+  const estimatedMau = metrics.sessionsPerDay === null
+    ? null
+    : metrics.sessionsPerDay * 30 / 3.5;
+  const vipSubscribers = estimatedMau === null
+    ? null
+    : estimatedMau * (vipRate / 100);
+  const vipRevenue = vipSubscribers === null
     ? 0
-    : metrics.ccu * 15 * (vipRate / 100) * vipNetPrice;
+    : vipSubscribers * vipNetPrice;
   const monthlyRevenue = adRevenue + vipRevenue;
   const monthlyCost = (metrics.nodes || 0) * nodeCost;
   const net = monthlyRevenue - monthlyCost;
   const breakEven = Math.ceil(monthlyCost / vipNetPrice);
   return {
     rpm, nodeCost, vipRate, vipPrice, vipNetPrice, vipRevenue,
+    playerHoursMonth, estimatedMau, vipSubscribers,
     sessionDuration: metrics.sessionDuration,
     monthlyRevenue, monthlyCost, net, breakEven,
     valuationLow: net > 0 ? net * 12 * 1.5 : null,
@@ -499,9 +535,13 @@ function financials(metrics) {
 function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration) {
   return range.map(sample => {
     if (sample.total_joueurs === null) return null;
-    const monthlySessions = sample.total_joueurs * (1440 / sessionDuration) * 30;
-    const advertising = monthlySessions / 1000 * rpm;
-    const vip = sample.total_joueurs * 15 * (vipRate / 100) * vipPrice * 0.85;
+    const playerHoursMonth = sample.total_joueurs * 24 * 30;
+    const monthlySessions = playerHoursMonth * (60 / sessionDuration);
+    const effectiveRpm = rpm * (sessionDuration / 15);
+    const advertising = monthlySessions * effectiveRpm / 1000;
+    const sessionsPerDay = sample.total_joueurs * (1440 / sessionDuration);
+    const estimatedMau = sessionsPerDay * 30 / 3.5;
+    const vip = estimatedMau * (vipRate / 100) * vipPrice * 0.85;
     return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
   });
 }
@@ -773,6 +813,13 @@ function updateDashboard() {
     "kpi-sessions-sub",
     `Durée moyenne : ${fmt(metrics.sessionDuration,0)} min`,
   );
+  setText(
+    "vip-subscriber-estimate",
+    finance.vipSubscribers === null
+      ? "Abonnés VIP estimés / mois : N/D"
+      : `≈ ${fmt(finance.vipSubscribers)} abonnés VIP/mois • MAU estimés : ${fmt(finance.estimatedMau)}`,
+  );
+  renderStoreInsights();
 
   setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
   const costPerPlayer = metrics.ccu > 0 && metrics.nodes !== null
@@ -852,21 +899,53 @@ function updateTrackerHealth() {
   badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
 }
 
-function renderStoreSummary() {
-  const store = DATA.latest_store || {};
-  if (store.total_skins === null || store.total_skins === undefined) {
-    setText("store-summary", "UGC Store : aucune donnée.");
-    return;
-  }
-  const newSkins = store.new_skins || 0;
+function renderStoreInsights() {
+  const store = DATA.store_insights || {};
+  const activeCreators = store.active_creators_30d;
+  const historicalCreators = store.historical_creators;
+  const activeCreatorsThreePlus = store.active_creators_3plus_pct;
   setText(
-    "store-summary",
-    `♙ UGC Store : ${fmt(store.total_skins)} skins • +${fmt(newSkins)}/24h • ${fmt(store.skins_2d)}/${fmt(store.skins_3d)} 2D/3D`,
+    "store-creators",
+    `${fmt(activeCreators)} / ${fmt(historicalCreators)} • ${
+      activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined
+        ? "N/D"
+        : `${fmt(activeCreatorsThreePlus,1)} % ≥3`
+    }`,
   );
+  $("store-creators").title =
+    `${fmt(activeCreators)} créateurs ont publié sur 30 jours sur ${fmt(historicalCreators)} créateurs historiques; ` +
+    `${fmt(store.active_creators_3plus_count)} créateurs actifs ont publié au moins 3 skins ` +
+    `(${activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined ? "N/D" : `${fmt(activeCreatorsThreePlus,1)} % des créateurs actifs`}).`;
+  setText(
+    "store-publishing",
+    store.skins_per_week_30d === null || store.skins_per_week_30d === undefined
+      ? "N/D"
+      : `${fmt(store.skins_per_week_30d,1)} skins/sem • ${fmt(store.share_3d_30d_pct,1)} % 3D`,
+  );
+  const priceShares = store.catalog_price_shares || {};
+  const freeShare = priceShares.free;
+  const accessibleShare = priceShares.accessible;
+  const prestigeShare = priceShares.prestige;
+  setText(
+    "store-price-bands",
+    freeShare === null || freeShare === undefined
+      ? "N/D"
+      : `${fmt(freeShare,1)} % / ${fmt(accessibleShare,1)} % / ${fmt(prestigeShare,1)} %`,
+  );
+  $("store-price-bands").title =
+    `Répartition de ${fmt(store.priced_catalog_count)} skins tarifés : gratuit à 0, accessible de 1 à 50, prestige au-dessus de 50 coupons.`;
+  setText(
+    "store-top-creator",
+    store.top_creator_month
+      ? `${store.top_creator_month} • ${fmt(store.top_creator_month_skins)} skins`
+      : "N/D",
+  );
+  $("store-top-creator").title = store.top_creator_month
+    ? `${fmt(store.top_creator_month_skins)} skin(s) créé(s) ce mois-ci.`
+    : "Aucune publication attribuable ce mois-ci dans le cache.";
 }
 
 renderTopThree();
-renderStoreSummary();
 updateSliderLabels();
 updateTrackerHealth();
 setInterval(updateTrackerHealth, 30000);

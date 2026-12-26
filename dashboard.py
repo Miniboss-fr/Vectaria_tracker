@@ -77,9 +77,11 @@ def build_store_insights(skins, daily_rows, now=None):
 
     creator_names = {}
     recent_creators = set()
+    recent_creator_skin_counts = Counter()
     month_creators = Counter()
     recent_skins = []
     historical_creators = set()
+    catalog_price_counts = Counter()
     for skin in skins:
         creator = skin.get("creator")
         if not isinstance(creator, dict):
@@ -90,22 +92,27 @@ def build_store_insights(skins, daily_rows, now=None):
             historical_creators.add(str(creator_id))
             creator_names[str(creator_id)] = creator_name
 
+        price = skin.get("price")
+        if isinstance(price, (int, float)) and not isinstance(price, bool):
+            if price == 0:
+                catalog_price_counts["free"] += 1
+            elif 0 < price <= 50:
+                catalog_price_counts["accessible"] += 1
+            elif price > 50:
+                catalog_price_counts["prestige"] += 1
+
         created_at = parse_skin_created_at(skin)
         if created_at is None or created_at > now:
             continue
         if created_at >= recent_cutoff:
             recent_skins.append(skin)
             if creator_id:
-                recent_creators.add(str(creator_id))
+                creator_key = str(creator_id)
+                recent_creators.add(creator_key)
+                recent_creator_skin_counts[creator_key] += 1
         if created_at >= month_start and creator_id:
             month_creators[str(creator_id)] += 1
 
-    recent_prices = [
-        float(skin["price"])
-        for skin in recent_skins
-        if isinstance(skin.get("price"), (int, float))
-        and not isinstance(skin.get("price"), bool)
-    ]
     recent_3d = sum(
         1
         for skin in recent_skins
@@ -120,6 +127,14 @@ def build_store_insights(skins, daily_rows, now=None):
     historical_creator_count = as_number(latest_daily, "createurs_uniques")
     if historical_creator_count is None:
         historical_creator_count = len(historical_creators) if skins else None
+    active_creators_3plus = sum(
+        1 for count in recent_creator_skin_counts.values() if count >= 3
+    )
+    active_creators_3plus_pct = (
+        active_creators_3plus / len(recent_creators) * 100
+        if recent_creators else None
+    )
+    priced_catalog_count = sum(catalog_price_counts.values())
     top_creator_id = (
         month_creators.most_common(1)[0][0] if month_creators else None
     )
@@ -127,9 +142,18 @@ def build_store_insights(skins, daily_rows, now=None):
     return {
         "active_creators_30d": len(recent_creators) if skins else None,
         "historical_creators": historical_creator_count,
+        "active_creators_3plus_count": active_creators_3plus if skins else None,
+        "active_creators_3plus_pct": active_creators_3plus_pct,
         "skins_per_week_30d": len(recent_skins) * 7 / 30 if skins else None,
         "share_3d_30d_pct": recent_3d / len(recent_skins) * 100 if recent_skins else None,
-        "median_price_30d": statistics.median(recent_prices) if recent_prices else None,
+        "catalog_price_shares": {
+            band: (
+                catalog_price_counts.get(band, 0) / priced_catalog_count * 100
+                if priced_catalog_count else None
+            )
+            for band in ("free", "accessible", "prestige")
+        },
+        "priced_catalog_count": priced_catalog_count,
         "top_creator_month": creator_names.get(top_creator_id) if top_creator_id else None,
         "top_creator_month_skins": month_creators.get(top_creator_id) if top_creator_id else None,
         "recent_skin_count": len(recent_skins) if skins else None,
@@ -595,16 +619,16 @@ HTML_TEMPLATE = r"""<!doctype html>
       </div>
       <div class="store-insights" aria-label="Indicateurs de la boutique UGC">
         <div class="store-metric">
-          <span class="store-metric-label">Créateurs actifs (30 j) / historique</span>
+          <span class="store-metric-label">Créateurs actifs (30 j) / historique • ≥3 skins</span>
           <span class="store-metric-value" id="store-creators">N/D</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Publications / semaine • modèles 3D</span>
+          <span class="store-metric-label">Publications / sem. (30 j) • modèles .glb</span>
           <span class="store-metric-value" id="store-publishing">N/D</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Prix médian (30 j) • vidéos au RPM courant</span>
-          <span class="store-metric-value" id="store-median-price">N/D</span>
+          <span class="store-metric-label">Catalogue : gratuit / accessible / prestige</span>
+          <span class="store-metric-value" id="store-price-bands">N/D</span>
         </div>
         <div class="store-metric">
           <span class="store-metric-label">Top créateur du mois</span>
@@ -831,7 +855,7 @@ function financials(metrics) {
   const breakEven = Math.ceil(monthlyCost / vipNetPrice);
   return {
     rpm, nodeCost, vipRate, vipPrice, vipNetPrice, vipRevenue,
-    effectiveRpm, playerHoursMonth, estimatedMau, vipSubscribers,
+    playerHoursMonth, estimatedMau, vipSubscribers,
     sessionDuration: metrics.sessionDuration,
     monthlyRevenue, monthlyCost, net, breakEven,
     valuationLow: net > 0 ? net * 12 * 1.5 : null,
@@ -1126,7 +1150,7 @@ function updateDashboard() {
       ? "Abonnés VIP estimés / mois : N/D"
       : `≈ ${fmt(finance.vipSubscribers)} abonnés VIP/mois • MAU estimés : ${fmt(finance.estimatedMau)}`,
   );
-  renderStoreInsights(finance);
+  renderStoreInsights();
 
   setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
   const costPerPlayer = metrics.ccu > 0 && metrics.nodes !== null
@@ -1206,36 +1230,47 @@ function updateTrackerHealth() {
   badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
 }
 
-function renderStoreInsights(finance) {
+function renderStoreInsights() {
   const store = DATA.store_insights || {};
   const activeCreators = store.active_creators_30d;
   const historicalCreators = store.historical_creators;
+  const activeCreatorsThreePlus = store.active_creators_3plus_pct;
   setText(
     "store-creators",
-    activeCreators === null || activeCreators === undefined
-      ? `N/D / ${fmt(historicalCreators)}`
-      : `${fmt(activeCreators)} / ${fmt(historicalCreators)}`,
+    `${fmt(activeCreators)} / ${fmt(historicalCreators)} • ${
+      activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined
+        ? "N/D"
+        : `${fmt(activeCreatorsThreePlus,1)} % ≥3`
+    }`,
   );
+  $("store-creators").title =
+    `${fmt(activeCreators)} créateurs ont publié sur 30 jours sur ${fmt(historicalCreators)} créateurs historiques; ` +
+    `${fmt(store.active_creators_3plus_count)} créateurs actifs ont publié au moins 3 skins ` +
+    `(${activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined ? "N/D" : `${fmt(activeCreatorsThreePlus,1)} % des créateurs actifs`}).`;
   setText(
     "store-publishing",
     store.skins_per_week_30d === null || store.skins_per_week_30d === undefined
       ? "N/D"
       : `${fmt(store.skins_per_week_30d,1)} skins/sem • ${fmt(store.share_3d_30d_pct,1)} % 3D`,
   );
-  const medianPrice = store.median_price_30d;
-  const videosPerSkin = medianPrice === null || medianPrice === undefined || finance.effectiveRpm <= 0
-    ? null
-    : Math.ceil(medianPrice * 1000 / finance.effectiveRpm);
+  const priceShares = store.catalog_price_shares || {};
+  const freeShare = priceShares.free;
+  const accessibleShare = priceShares.accessible;
+  const prestigeShare = priceShares.prestige;
   setText(
-    "store-median-price",
-    medianPrice === null || medianPrice === undefined
+    "store-price-bands",
+    freeShare === null || freeShare === undefined
       ? "N/D"
-      : `${euro(medianPrice,2)} • ≈${videosPerSkin === null ? "N/D" : fmt(videosPerSkin)} vidéos`,
+      : `${fmt(freeShare,1)} % / ${fmt(accessibleShare,1)} % / ${fmt(prestigeShare,1)} %`,
   );
-  $("store-median-price").title = videosPerSkin === null
-    ? "Prix médian des skins créés sur les 30 derniers jours."
-    : `Équivalent indicatif : 1 vidéo = 1 publicité monétisée au RPM effectif de ${euro(finance.effectiveRpm,2)} pour 1 000 sessions.`;
-  setText("store-top-creator", store.top_creator_month || "N/D");
+  $("store-price-bands").title =
+    `Répartition de ${fmt(store.priced_catalog_count)} skins tarifés : gratuit à 0, accessible de 1 à 50, prestige au-dessus de 50 coupons.`;
+  setText(
+    "store-top-creator",
+    store.top_creator_month
+      ? `${store.top_creator_month} • ${fmt(store.top_creator_month_skins)} skins`
+      : "N/D",
+  );
   $("store-top-creator").title = store.top_creator_month
     ? `${fmt(store.top_creator_month_skins)} skin(s) créé(s) ce mois-ci.`
     : "Aucune publication attribuable ce mois-ci dans le cache.";
