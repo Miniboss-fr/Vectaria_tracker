@@ -214,17 +214,34 @@ def build_dashboard_data():
         "official": {"players": 0.0, "capacity": 0.0},
         "custom": {"players": 0.0, "capacity": 0.0},
     })
+    servers_by_timestamp = defaultdict(list)
     for row in details:
         kind = (row.get("type") or "").lower()
         if kind not in ("official", "custom"):
             continue
         players = as_number(row, "joueurs_actifs")
         capacity = as_number(row, "capacite")
-        if players is None or capacity is None:
+        if players is None:
             continue
-        group = capacities_by_timestamp[row.get("timestamp_utc", "")][kind]
-        group["players"] += players
-        group["capacity"] += capacity
+        timestamp_key = row.get("timestamp_utc", "")
+        server_name = row.get("nom_serveur") or row.get("id") or "Serveur inconnu"
+        identity = (
+            row.get("createur_ou_uri")
+            if kind == "official"
+            else row.get("id")
+        ) or row.get("id") or server_name
+        servers_by_timestamp[timestamp_key].append({
+            "key": f"{kind}:{identity}",
+            "name": server_name,
+            "kind": kind,
+            "mode_or_tags": row.get("mode_ou_tags") or "N/D",
+            "players": players,
+            "capacity": capacity,
+        })
+        if capacity is not None:
+            group = capacities_by_timestamp[timestamp_key][kind]
+            group["players"] += players
+            group["capacity"] += capacity
 
     samples = []
     fields = (
@@ -238,6 +255,7 @@ def build_dashboard_data():
             continue
         sample = {
             "timestamp": moment.isoformat(),
+            "snapshot_key": row.get("timestamp_utc", ""),
             "date": moment.date().isoformat(),
             "time": moment.strftime("%H:%M:%S"),
             "label": (
@@ -276,6 +294,65 @@ def build_dashboard_data():
             warmup_count += 1
     for sample in samples[3:]:
         sample["warmup_excluded"] = False
+
+    snapshot_leaders = {}
+    for timestamp_key, server_rows in servers_by_timestamp.items():
+        leader = max(
+            server_rows,
+            key=lambda server: (server["players"], server["name"].lower()),
+        )
+        snapshot_leaders[timestamp_key] = {
+            "name": leader["name"],
+            "players": leader["players"],
+        }
+
+    server_leader_24h = None
+    if samples:
+        latest_moment = datetime.fromisoformat(samples[-1]["timestamp"])
+        cutoff_24h = latest_moment - timedelta(hours=24)
+        recent_samples = [
+            sample for sample in samples
+            if datetime.fromisoformat(sample["timestamp"]) >= cutoff_24h
+        ]
+        recent_snapshot_keys = {
+            sample["snapshot_key"] for sample in recent_samples
+            if sample["snapshot_key"]
+        }
+        server_totals = {}
+        for timestamp_key in recent_snapshot_keys:
+            for server in servers_by_timestamp.get(timestamp_key, []):
+                stats = server_totals.setdefault(server["key"], {
+                    "name_counts": Counter(),
+                    "mode_counts": Counter(),
+                    "players_total": 0.0,
+                    "players_peak": 0.0,
+                    "capacity_total": 0.0,
+                })
+                stats["name_counts"][server["name"]] += 1
+                stats["mode_counts"][server["mode_or_tags"]] += 1
+                stats["players_total"] += server["players"]
+                stats["players_peak"] = max(stats["players_peak"], server["players"])
+                if server["capacity"] is not None:
+                    stats["capacity_total"] += server["capacity"]
+
+        if server_totals and recent_snapshot_keys:
+            leader_key, leader_stats = max(
+                server_totals.items(),
+                key=lambda item: (
+                    item[1]["players_total"] / len(recent_snapshot_keys),
+                    item[1]["name_counts"].most_common(1)[0][0].lower(),
+                ),
+            )
+            server_leader_24h = {
+                "name": leader_stats["name_counts"].most_common(1)[0][0],
+                "mode_or_tags": leader_stats["mode_counts"].most_common(1)[0][0],
+                "average_players": leader_stats["players_total"] / len(recent_snapshot_keys),
+                "peak_players": leader_stats["players_peak"],
+                "fill_pct": (
+                    leader_stats["players_total"] / leader_stats["capacity_total"] * 100
+                    if leader_stats["capacity_total"] > 0 else None
+                ),
+            }
 
     latest_snapshot = max((row.get("timestamp_utc", "") for row in details), default="")
     latest_custom_rows = [
@@ -327,6 +404,8 @@ def build_dashboard_data():
         "median_instances": median_instances,
         "warmup_excluded_samples": warmup_count,
         "latest_sample": samples[-1] if samples else {},
+        "snapshot_leaders": snapshot_leaders,
+        "server_leader_24h": server_leader_24h,
         "custom_players": total_custom_players,
         "top3_custom": top3,
         "top3_custom_share_pct": concentration_pct,
@@ -479,7 +558,7 @@ HTML_TEMPLATE = r"""<!doctype html>
     .panel-subtitle { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
     .traffic-panel { display: flex; flex-direction: column; min-height: 0; }
     .traffic-chart-wrap { position: relative; flex: 1; min-height: 0; }
-    .ugc-panel { display: grid; grid-template-rows: auto minmax(90px, 1fr) auto auto; min-height: 0; }
+    .ugc-panel { display: grid; grid-template-rows: auto minmax(75px, 1fr) auto auto auto; min-height: 0; }
     .hourly-wrap { position: relative; min-height: 0; }
     .hourly-legend { display: flex; justify-content: center; gap: 16px; color: var(--muted); font-size: 10px; margin: -1px 0 3px; }
     .legend-item { display: inline-flex; align-items: center; gap: 6px; }
@@ -492,6 +571,11 @@ HTML_TEMPLATE = r"""<!doctype html>
     .rank { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #a9bdff; background: #24365d; font-size: 10px; font-weight: 800; }
     .server-name { overflow: hidden; color: #dce5f2; text-overflow: ellipsis; white-space: nowrap; }
     .server-share { color: #bac6d8; text-align: right; font-variant-numeric: tabular-nums; }
+    .server-leader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 6px 8px; border: 1px solid #2b3a51; border-radius: 7px; background: #121b2b; }
+    .server-leader-title { color: #aebdd0; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .server-leader-name { overflow: hidden; color: #e4edfa; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .server-leader-average { color: #66e4b0; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .server-leader-meta { grid-column: 1 / -1; overflow: hidden; color: #91a0b6; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
     .store-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; padding-top: 6px; border-top: 1px solid var(--line); }
     .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #25334a; border-radius: 6px; background: #111a29; }
     .store-metric-label { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
@@ -624,6 +708,13 @@ HTML_TEMPLATE = r"""<!doctype html>
           <span class="concentration" id="concentration-badge">Concentration : N/D</span>
         </div>
         <ol class="top3-list" id="top3-list"></ol>
+      </div>
+      <div class="server-leader" id="server-leader-24h" aria-label="Leader serveur sur 24 heures">
+        <span class="server-leader-title">Leader Serveur (24h)</span>
+        <span class="server-leader-average" id="server-leader-average">N/D</span>
+        <span class="server-leader-name" id="server-leader-name">N/D</span>
+        <span></span>
+        <span class="server-leader-meta" id="server-leader-meta">Mode/tags : N/D • Pic : N/D • Remplissage : N/D</span>
       </div>
       <div class="store-insights" aria-label="Indicateurs de la boutique UGC">
         <div class="store-metric">
@@ -770,6 +861,22 @@ function calculateMetrics(range) {
   const peak = playerSamples.length
     ? Math.max(...playerSamples.map(sample => sample.total_joueurs))
     : null;
+  const latestTimestamp = samples.length
+    ? Date.parse(samples[samples.length - 1].timestamp)
+    : NaN;
+  const recent24hPlayers = samples
+    .filter(sample =>
+      Number.isFinite(latestTimestamp)
+      && Date.parse(sample.timestamp) >= latestTimestamp - 24 * 60 * 60 * 1000
+      && !sample.warmup_excluded
+      && sample.total_joueurs !== null
+    )
+    .map(sample => sample.total_joueurs);
+  const average24h = recent24hPlayers.length
+    ? sum(recent24hPlayers) / recent24hPlayers.length
+    : null;
+  const min24h = recent24hPlayers.length ? Math.min(...recent24hPlayers) : null;
+  const peak24h = recent24hPlayers.length ? Math.max(...recent24hPlayers) : null;
 
   const weekdays = [];
   const weekends = [];
@@ -821,6 +928,9 @@ function calculateMetrics(range) {
     analysis,
     ccu,
     peak,
+    average24h,
+    min24h,
+    peak24h,
     weekendRatio,
     sessionsPerDay,
     sessionDuration,
@@ -935,6 +1045,30 @@ function renderTopThree() {
   );
 }
 
+function renderServerLeader() {
+  const leader = DATA.server_leader_24h;
+  if (!leader) {
+    setText("server-leader-name", "Aucune donnée serveur sur 24 h");
+    setText("server-leader-average", "N/D");
+    setText("server-leader-meta", "Mode/tags : N/D • Pic : N/D • Remplissage : N/D");
+    return;
+  }
+  setText("server-leader-name", leader.name);
+  setText("server-leader-average", `${fmt(leader.average_players,1)} j moy.`);
+  setText(
+    "server-leader-meta",
+    `${leader.mode_or_tags} • Pic ${fmt(leader.peak_players)} • Rempl. ${
+      leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
+    }`,
+  );
+  $("server-leader-24h").title =
+    `${leader.name} (${leader.mode_or_tags}) : ${fmt(leader.average_players,1)} joueurs moyens sur 24 h.`;
+  $("server-leader-meta").title =
+    `Mode/tags : ${leader.mode_or_tags} • Pic 24 h : ${fmt(leader.peak_players)} joueurs • Remplissage moyen : ${
+      leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
+    }`;
+}
+
 function verticalMarkers(samples) {
   const byDay = new Map();
   samples.forEach((sample, index) => {
@@ -985,6 +1119,20 @@ const auditMarkersPlugin = {
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.fillText(label, left + width / 2, top + 8);
+      }
+    }
+    if (Number.isFinite(options.average24h)) {
+      const averageY = chart.scales.y.getPixelForValue(options.average24h);
+      if (averageY >= area.top && averageY <= area.bottom) {
+        context.font = "9px Inter, Arial, sans-serif";
+        context.textAlign = "right";
+        context.textBaseline = "bottom";
+        context.fillStyle = "rgba(255,255,255,.62)";
+        context.fillText(
+          `Moy. 24h : ${fmt(options.average24h)}`,
+          area.right - 4,
+          averageY - 3
+        );
       }
     }
     context.restore();
@@ -1061,13 +1209,28 @@ function drawCharts(range, metrics) {
         },
         {
           label: "Poki Realtime Users",
-          data: range.map(sample => sample.poki_realtime_users),
+          data: range.map(sample =>
+            sample.poki_realtime_users > 0 ? sample.poki_realtime_users : null
+          ),
           borderColor: "#2bd692",
           backgroundColor: "#2bd692",
           borderDash: [3, 5],
           fill: false,
           pointRadius: 0,
           borderWidth: 2,
+          tension: 0,
+          spanGaps: false,
+          yAxisID: "y"
+        },
+        {
+          label: "Moyenne joueurs 24h",
+          data: range.map(() => metrics.average24h),
+          borderColor: "rgba(255, 255, 255, 0.45)",
+          backgroundColor: "rgba(255, 255, 255, 0.45)",
+          borderDash: [3, 4],
+          fill: false,
+          pointRadius: 0,
+          borderWidth: 1.5,
           tension: 0,
           yAxisID: "y"
         }
@@ -1089,29 +1252,35 @@ function drawCharts(range, metrics) {
             title(items) {
               const sample = range[items[0].dataIndex];
               return sample ? parisDateTime(sample).label : "";
+            },
+            afterTitle(items) {
+              const sample = range[items[0].dataIndex];
+              const leader = sample && DATA.snapshot_leaders
+                ? DATA.snapshot_leaders[sample.snapshot_key]
+                : null;
+              return leader
+                ? `Leader serveur : ${leader.name} • ${fmt(leader.players)} joueurs`
+                : "Leader serveur : N/D";
             }
           }
         },
-        vectariaAuditMarkers: {skinMarkers:markerSet}
+        vectariaAuditMarkers: {
+          skinMarkers:markerSet,
+          average24h:metrics.average24h
+        }
       },
       scales: {
         x: {
           grid: {display:false},
           ticks: {
             color:"#8190a6",
-            maxTicksLimit:24,
-            autoSkip:false,
+            maxTicksLimit:12,
+            autoSkip:true,
             maxRotation:0,
             callback(value, index) {
               const sample = range[index];
-              const previous = range[index - 1];
               if (!sample) return "";
-              const local = parisDateTime(sample);
-              const previousDate = previous ? parisDateTime(previous).date : "";
-              const dayChanged = !previous || local.date !== previousDate;
-              const tickStep = Math.max(1, Math.ceil(range.length / 24));
-              if (!dayChanged && index % tickStep !== 0) return "";
-              return dayChanged ? `${local.date.slice(5)} ${local.time.slice(0,5)}` : local.time.slice(0,5);
+              return parisDateTime(sample).time.slice(0,5);
             },
             font:{size:9}
           }
@@ -1162,10 +1331,14 @@ function updateDashboard() {
   const range = activeRange();
   const metrics = calculateMetrics(range);
   const finance = financials(metrics);
-  const peakText = metrics.peak === null ? "N/D" : fmt(metrics.peak);
+  const min24hText = metrics.min24h === null ? "N/D" : fmt(metrics.min24h);
+  const peak24hText = metrics.peak24h === null ? "N/D" : fmt(metrics.peak24h);
   const ratioText = metrics.weekendRatio === null ? "N/D" : `${fmt(metrics.weekendRatio,2)}x`;
   setText("kpi-ccu", fmt(metrics.ccu,0));
-  setText("kpi-ccu-sub", `Pic : ${peakText} • Ratio WE/Sem : ${ratioText}`);
+  setText(
+    "kpi-ccu-sub",
+    `Min 24h : ${min24hText} • Pic 24h : ${peak24hText} • Ratio WE/Sem : ${ratioText}`,
+  );
 
   setText("kpi-sessions", metrics.sessionsPerDay === null ? "N/D" : fmt(metrics.sessionsPerDay,0));
   setText(
@@ -1319,6 +1492,7 @@ function renderStoreInsights() {
 }
 
 renderTopThree();
+renderServerLeader();
 updateSliderLabels();
 updateTrackerHealth();
 setInterval(updateTrackerHealth, 30000);
