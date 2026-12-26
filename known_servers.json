@@ -618,5 +618,15 @@
     "mode": "creative",
     "serverName": "guest-server-tllqx-h5tr9",
     "echecs_consecutifs": 0
+  },
+  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7085": {
+    "mode": "creative",
+    "serverName": "guest-server-tllqx-w6c78",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7451": {
+    "mode": "creative",
+    "serverName": "guest-server-tllqx-87rmb",
+    "echecs_consecutifs": 0
   }
 }
