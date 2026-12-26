@@ -603,5 +603,15 @@
     "mode": "survival",
     "serverName": "guest-server-tllqx-kr722",
     "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7997": {
+    "mode": "peaceful",
+    "serverName": "guest-server-tllqx-hctrm",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7052": {
+    "mode": "peaceful",
+    "serverName": "guest-server-tllqx-g5wrk",
+    "echecs_consecutifs": 0
   }
 }
