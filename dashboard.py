@@ -696,7 +696,7 @@ HTML_TEMPLATE = r"""<!doctype html>
   <header class="header">
     <span class="brand-mark" aria-hidden="true">⬡</span>
     <h1>VECTARIA.IO — LIVE MONITOR</h1>
-    <span class="live-badge" id="live-badge" title="Live monitor status"><span class="live-dot"></span> LIVE • 20 MIN CYCLE</span>
+    <span class="live-badge" id="live-badge" title="Live monitor status"><span class="live-dot"></span> LIVE • 15 MIN CYCLE</span>
     <span class="header-spacer"></span>
     <span class="tracker-health" id="tracker-health" aria-live="polite">Last update: N/A</span>
     <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Export CSV</a>
