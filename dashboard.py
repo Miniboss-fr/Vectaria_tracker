@@ -1291,6 +1291,7 @@ function drawCharts(range, metrics) {
         },
         {
           label: "Poki Realtime Users",
+          stack: "poki",
           data: range.map(sample => {
             const value = sample.poki_realtime_users;
             return value === null
@@ -1313,6 +1314,7 @@ function drawCharts(range, metrics) {
         },
         {
           label: "24h Average Players",
+          stack: "average",
           data: moyenne24hData,
           borderColor: "#5c3a21",
           backgroundColor: "#5c3a21",
