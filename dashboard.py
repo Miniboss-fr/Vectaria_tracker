@@ -87,7 +87,7 @@ def build_store_insights(skins, daily_rows, now=None):
         if not isinstance(creator, dict):
             creator = {}
         creator_id = creator.get("_id") or creator.get("nickname")
-        creator_name = creator.get("nickname") or "Inconnu"
+        creator_name = creator.get("nickname") or "Unknown"
         if creator_id:
             historical_creators.add(str(creator_id))
             creator_names[str(creator_id)] = creator_name
@@ -224,7 +224,7 @@ def build_dashboard_data():
         if players is None:
             continue
         timestamp_key = row.get("timestamp_utc", "")
-        server_name = row.get("nom_serveur") or row.get("id") or "Serveur inconnu"
+        server_name = row.get("nom_serveur") or row.get("id") or "Unknown server"
         identity = (
             row.get("createur_ou_uri")
             if kind == "official"
@@ -234,7 +234,7 @@ def build_dashboard_data():
             "key": f"{kind}:{identity}",
             "name": server_name,
             "kind": kind,
-            "mode_or_tags": row.get("mode_ou_tags") or "N/D",
+            "mode_or_tags": row.get("mode_ou_tags") or "N/A",
             "players": players,
             "capacity": capacity,
         })
@@ -369,7 +369,7 @@ def build_dashboard_data():
         if players is None:
             continue
         custom_servers.append({
-            "name": row.get("nom_serveur") or row.get("id") or "Serveur inconnu",
+            "name": row.get("nom_serveur") or row.get("id") or "Unknown server",
             "players": players,
         })
     total_custom_players = sum(server["players"] for server in custom_servers)
@@ -401,8 +401,8 @@ def build_dashboard_data():
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
         "samples": samples,
         "sample_count": len(samples),
-        "coverage_start": samples[0]["label"] if samples else "Aucun relevé",
-        "coverage_end": samples[-1]["label"] if samples else "Aucun relevé",
+        "coverage_start": samples[0]["label"] if samples else "No readings",
+        "coverage_end": samples[-1]["label"] if samples else "No readings",
         "coverage_days": len(dates),
         "median_instances": median_instances,
         "warmup_excluded_samples": warmup_count,
@@ -419,68 +419,104 @@ def build_dashboard_data():
 
 
 HTML_TEMPLATE = r"""<!doctype html>
-<html lang="fr">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VECTARIA.IO — AUDIT & VALORISATION</title>
+  <title>VECTARIA.IO — LIVE MONITOR</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/chart.js@4.4.7/dist/chart.umd.min.js'"></script>
   <style>
     :root {
-      color-scheme: dark;
-      --bg: #0b0f19;
-      --panel: #101725;
-      --panel-raised: #121b2b;
-      --line: #1e293b;
-      --text: #e6edf7;
-      --muted: #8d9bb0;
-      --blue: #4e73ff;
-      --cyan: #22d3c5;
-      --green: #2bd692;
-      --amber: #f5a623;
-      --purple: #ba72ff;
+      color-scheme: light;
+      --bg: #9c6b43;
+      --panel: #f7efe1;
+      --panel-raised: #efe1c9;
+      --line: #c59b63;
+      --text: #3b2313;
+      --muted: #7a5438;
+      --blue: #2b6cb0;
+      --cyan: #2f855a;
+      --green: #46a832;
+      --amber: #dd6b20;
+      --purple: #6b46c1;
+      --wood-shadow: #4a2e19;
+      --wood-dark: #3d2516;
+      --gold: #d4a64a;
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; height: 100%; margin: 0; }
     body {
       overflow: hidden;
       color: var(--text);
-      background: var(--bg);
+      background-color: #855734;
+      background-image:
+        repeating-linear-gradient(90deg, transparent 0 142px, rgba(70, 42, 23, .34) 142px 144px, transparent 144px 286px),
+        repeating-linear-gradient(180deg, #9c6b43 0 42px, #6b4426 42px 44px, #855734 44px 86px, #6b4426 86px 88px);
       font: 13px/1.35 Inter, "Segoe UI", Arial, sans-serif;
     }
     main {
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) 204px 12px;
+      grid-template-rows: 44px 104px minmax(0, 1fr) auto;
       gap: 10px;
       padding: 12px;
       min-height: 0;
     }
     .header {
+      position: relative;
       display: flex;
       align-items: center;
       gap: 16px;
       min-width: 0;
-      border-bottom: 1px solid var(--line);
-      padding: 0 4px 8px;
+      border: 2px solid var(--gold);
+      border-radius: 6px;
+      background: var(--wood-dark);
+      box-shadow: 0 4px 0 var(--wood-shadow), inset 0 1px 0 #f4d98d;
+      padding: 0 8px 0 36px;
     }
-    h1 { margin: 0; font-size: clamp(17px, 1.55vw, 23px); letter-spacing: .025em; white-space: nowrap; }
+    .header::before {
+      content: "";
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 28px;
+      border-right: 2px solid var(--gold);
+      background: repeating-linear-gradient(90deg, #5b3778 0 14px, #f5ead6 14px 28px);
+    }
+    h1 {
+      margin: 0;
+      padding: 4px 16px;
+      border: 1px solid var(--gold);
+      border-radius: 4px;
+      color: #fff2d6;
+      background-color: #3d2516;
+      background-image:
+        radial-gradient(circle at 7px 7px, #d4a64a 0 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 7px) 7px, #d4a64a 0 2px, transparent 2.5px),
+        radial-gradient(circle at 7px calc(100% - 7px), #d4a64a 0 2px, transparent 2.5px),
+        radial-gradient(circle at calc(100% - 7px) calc(100% - 7px), #d4a64a 0 2px, transparent 2.5px);
+      box-shadow: inset 0 1px 0 #80603b, 0 2px 0 #24150c;
+      font-size: clamp(17px, 1.55vw, 23px);
+      letter-spacing: .025em;
+      white-space: nowrap;
+    }
     .brand-mark {
       flex: 0 0 34px;
       width: 34px;
       height: 34px;
       display: grid;
       place-items: center;
-      border-radius: 10px;
-      color: #8ca4ff;
-      background: #182440;
+      border: 1px solid var(--gold);
+      border-radius: 5px;
+      color: #f5ead6;
+      background: #68432a;
+      box-shadow: 0 2px 0 #24150c;
       font-size: 19px;
     }
     .live-badge, .period-control, .concentration {
-      border: 1px solid var(--line);
-      border-radius: 999px;
-      background: #101827;
+      border: 2px solid #3d2516;
+      border-radius: 6px;
+      box-shadow: 0 3px 0 #4a2e19, inset 0 1px 0 #fff8df;
       white-space: nowrap;
     }
     .live-badge {
@@ -488,14 +524,14 @@ HTML_TEMPLATE = r"""<!doctype html>
       align-items: center;
       gap: 8px;
       padding: 7px 12px;
-      color: #62e5ad;
-      border-color: #14583e;
-      background: #0e211e;
+      color: #fff9df;
+      border-color: #286423;
+      background: #46a832;
       font-size: 11px;
       font-weight: 750;
       letter-spacing: .04em;
     }
-    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--green); box-shadow: 0 0 9px #2bd69299; }
+    .live-dot { width: 8px; height: 8px; border-radius: 50%; background: #d7f58d; box-shadow: 0 0 0 2px #286423; }
     .header-spacer { flex: 1; }
     .tracker-health, .export-button {
       display: inline-flex;
@@ -503,21 +539,22 @@ HTML_TEMPLATE = r"""<!doctype html>
       justify-content: center;
       min-height: 31px;
       padding: 5px 10px;
-      border: 1px solid #14583e;
-      border-radius: 999px;
-      color: #62e5ad;
-      background: #0e211e;
+      border: 2px solid #3d2516;
+      border-radius: 6px;
+      color: #fff9df;
+      background: #46a832;
+      box-shadow: 0 3px 0 #4a2e19, inset 0 1px 0 #fff8df;
       font-size: 10px;
       font-weight: 700;
       white-space: nowrap;
     }
-    .tracker-health.stale { color: #ffc46b; border-color: #76521b; background: #2a2010; }
-    .export-button { color: #c9d6e8; border-color: #33445e; background: #152033; text-decoration: none; }
-    .export-button:hover { border-color: #5b76a2; background: #1b2b44; }
-    .period-control { display: flex; align-items: center; gap: 8px; padding: 4px 10px; }
-    .period-control label { color: var(--muted); font-size: 11px; }
+    .tracker-health.stale { color: #3b2313; border-color: #7c561a; background: #e5b93b; }
+    .export-button { color: #3b2313; border-color: #76551e; background: #e5b93b; text-decoration: none; }
+    .export-button:hover { background: #f0cb58; transform: translateY(-1px); }
+    .period-control { display: flex; align-items: center; gap: 8px; padding: 4px 10px; color: #3b2313; border-color: #76551e; background: #e5b93b; }
+    .period-control label { color: #3b2313; font-size: 11px; font-weight: 800; }
     select {
-      color: var(--text);
+      color: #3b2313;
       background: transparent;
       border: 0;
       outline: 0;
@@ -525,12 +562,13 @@ HTML_TEMPLATE = r"""<!doctype html>
       font: inherit;
       cursor: pointer;
     }
-    option { color: var(--text); background: #101725; }
+    option { color: #3b2313; background: #f7efe1; }
     .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; min-height: 0; }
     .kpi, .panel, .simulator {
       background: var(--panel);
-      border: 1px solid var(--line);
-      border-radius: 12px;
+      border: 2px solid #c59b63;
+      border-radius: 6px;
+      box-shadow: 0 4px 0 #4a2e19, inset 0 1px 0 #fffaf0;
       min-width: 0;
     }
     .kpi {
@@ -544,20 +582,20 @@ HTML_TEMPLATE = r"""<!doctype html>
       padding: 11px 14px;
     }
     .kpi::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 2px; background: var(--accent); opacity: .8; }
-    .kpi-label { color: #aab8ca; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .kpi-label { color: #7a5438; font-size: 10px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
     .kpi-value { min-width: 0; overflow: hidden; color: var(--accent); font-size: clamp(20px, 2.15vw, 31px); font-weight: 780; line-height: 1; letter-spacing: -.035em; text-overflow: ellipsis; white-space: nowrap; }
     .kpi-sub { grid-column: 1 / -1; overflow: hidden; color: var(--accent); font-size: 10px; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; opacity: .95; }
     .sparkline { grid-column: 2; grid-row: 1 / 3; width: 88px; height: 38px; justify-self: end; align-self: center; overflow: visible; }
     .sparkline polyline { fill: none; stroke: var(--accent); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
-    .kpi-blue { --accent: #82a2ff; border-color: #21365a; }
-    .kpi-cyan { --accent: #26d8d0; border-color: #164b4d; }
-    .kpi-amber { --accent: #ffb84d; border-color: #514021; }
-    .kpi-green { --accent: #47e5a1; border-color: #1a5140; }
+    .kpi-blue { --accent: #2b6cb0; }
+    .kpi-cyan { --accent: #2f855a; }
+    .kpi-amber { --accent: #dd6b20; }
+    .kpi-green { --accent: #46a832; }
     .middle { display: grid; grid-template-columns: minmax(0, 3fr) minmax(330px, 2fr); gap: 10px; min-height: 0; }
     .panel { padding: 11px 13px; overflow: hidden; }
     .panel-heading { display: flex; align-items: center; gap: 9px; min-height: 24px; margin-bottom: 5px; }
-    .panel-icon { color: #91aaff; font-size: 16px; }
-    h2 { margin: 0; font-size: 15px; font-weight: 730; letter-spacing: -.01em; }
+    .panel-icon { color: #6b46c1; font-size: 16px; }
+    h2 { margin: 0; color: #3b2313; font-size: 15px; font-weight: 730; letter-spacing: -.01em; }
     .panel-subtitle { margin-left: auto; color: var(--muted); font-size: 10px; white-space: nowrap; }
     .traffic-panel { display: flex; flex-direction: column; min-height: 0; }
     .traffic-chart-wrap { position: relative; flex: 1; min-height: 0; }
@@ -568,44 +606,63 @@ HTML_TEMPLATE = r"""<!doctype html>
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--dot); }
     .top3-header { display: flex; align-items: center; gap: 8px; border-top: 1px solid var(--line); padding: 8px 0 5px; }
     .top3-header h3 { margin: 0; font-size: 12px; }
-    .concentration { margin-left: auto; padding: 4px 9px; color: #67e6b2; border-color: #1c6848; background: #0c251e; font-size: 10px; font-weight: 750; }
+    .concentration { margin-left: auto; padding: 4px 9px; color: #2f6d2c; border-color: #6d984a; background: #e2edc8; font-size: 10px; font-weight: 750; }
     .top3-list { display: grid; gap: 3px; padding: 0; margin: 0 0 6px; list-style: none; }
     .top3-list li { display: grid; grid-template-columns: 19px minmax(0, 1fr) 54px; align-items: center; gap: 7px; min-height: 18px; font-size: 11px; }
-    .rank { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 50%; color: #a9bdff; background: #24365d; font-size: 10px; font-weight: 800; }
-    .server-name { overflow: hidden; color: #dce5f2; text-overflow: ellipsis; white-space: nowrap; }
-    .server-share { color: #bac6d8; text-align: right; font-variant-numeric: tabular-nums; }
-    .server-leader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 6px 8px; border: 1px solid #2b3a51; border-radius: 7px; background: #121b2b; }
-    .server-leader-title { color: #aebdd0; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
-    .server-leader-name { overflow: hidden; color: #e4edfa; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
-    .server-leader-average { color: #66e4b0; font-size: 11px; font-weight: 800; white-space: nowrap; }
-    .server-leader-meta { grid-column: 1 / -1; overflow: hidden; color: #91a0b6; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .rank { display: grid; place-items: center; width: 17px; height: 17px; border-radius: 3px; color: #fff8df; background: #6b46c1; font-size: 10px; font-weight: 800; }
+    .server-name { overflow: hidden; color: #3b2313; text-overflow: ellipsis; white-space: nowrap; }
+    .server-share { color: #7a5438; text-align: right; font-variant-numeric: tabular-nums; }
+    .server-leader { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 3px 8px; padding: 6px 8px; border: 1px solid #c59b63; border-radius: 4px; background: #efe1c9; }
+    .server-leader-title { color: #7a5438; font-size: 9px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; }
+    .server-leader-name { overflow: hidden; color: #3b2313; font-size: 11px; font-weight: 750; text-overflow: ellipsis; white-space: nowrap; }
+    .server-leader-average { color: #2f6d2c; font-size: 11px; font-weight: 800; white-space: nowrap; }
+    .server-leader-meta { grid-column: 1 / -1; overflow: hidden; color: #7a5438; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
     .store-insights { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 7px; padding-top: 6px; border-top: 1px solid var(--line); }
-    .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #25334a; border-radius: 6px; background: #111a29; }
+    .store-metric { display: grid; align-content: center; gap: 2px; min-width: 0; min-height: 29px; padding: 3px 6px; border: 1px solid #d3b88c; border-radius: 3px; background: #f2e7d4; }
     .store-metric-label { overflow: hidden; color: var(--muted); font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
-    .store-metric-value { overflow: hidden; color: #dce7f6; font-size: 10px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
-    .store-metric-note { overflow: hidden; color: #91a0b6; font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
-    .vip-estimate { grid-column: 1 / -1; margin-top: -4px; padding-left: 2px; color: #b7a5d2; font-size: 9px; line-height: 1.2; }
+    .store-metric-value { overflow: hidden; color: #3b2313; font-size: 10px; font-weight: 700; line-height: 1.15; text-overflow: ellipsis; white-space: nowrap; }
+    .store-metric-note { overflow: hidden; color: #7a5438; font-size: 8px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; }
+    .vip-estimate { grid-column: 1 / -1; margin-top: -4px; padding-left: 2px; color: #6b46c1; font-size: 9px; line-height: 1.2; }
     .simulator { display: grid; grid-template-columns: minmax(370px, .92fr) minmax(0, 1.08fr); gap: 14px; align-items: stretch; padding: 10px 13px; min-height: 0; }
     .sim-controls { display: grid; align-content: center; gap: 5px; min-width: 0; }
     .sim-title { display: flex; align-items: center; gap: 8px; margin: 0 0 1px; font-size: 14px; }
     .sim-title .panel-icon { font-size: 15px; }
     .slider-row { display: grid; grid-template-columns: 142px minmax(60px, 1fr) 64px; align-items: center; gap: 9px; min-width: 0; }
-    .slider-label { color: #d9e2ef; font-size: 11px; white-space: nowrap; }
+    .slider-label { color: #3b2313; font-size: 11px; white-space: nowrap; }
     input[type="range"] { width: 100%; height: 5px; margin: 0; accent-color: var(--slider-color); cursor: pointer; }
-    .slider-value { padding: 4px 7px; border: 1px solid #29384f; border-radius: 8px; color: var(--text); background: #172235; text-align: center; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
-    .sim-results { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-content: center; gap: 9px; min-width: 0; border-left: 1px solid var(--line); padding-left: 14px; }
-    .result-card { display: grid; align-content: center; gap: 9px; min-height: 92px; padding: 12px; border: 1px solid var(--result-border); border-radius: 11px; background: var(--result-bg); }
+    .slider-value { padding: 4px 7px; border: 1px solid #b18a56; border-radius: 3px; color: #3b2313; background: #efe1c9; text-align: center; font-size: 10px; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .sim-results { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-content: center; gap: 9px; min-width: 0; border-left: 1px solid var(--line); padding-left: 14px; }
+    .result-card { display: grid; align-content: center; gap: 9px; min-height: 92px; padding: 12px; border: 2px solid var(--result-border); border-radius: 5px; background: var(--result-bg); box-shadow: 0 3px 0 #4a2e19; }
     .result-label { color: var(--result-color); font-size: 11px; font-weight: 700; }
-    .result-value { overflow: hidden; color: #e7f2ff; font-size: clamp(19px, 1.8vw, 27px); font-weight: 780; letter-spacing: -.03em; text-overflow: ellipsis; white-space: nowrap; }
-    .result-revenue { --result-color: #5debb1; --result-border: #13664c; --result-bg: #0c261f; }
-    .result-cost { --result-color: #52d8ee; --result-border: #165e77; --result-bg: #0c202a; }
-    .result-value-estimate { --result-color: #ca91ff; --result-border: #5b3685; --result-bg: #21172e; }
-    .note { align-self: center; margin: 0; color: #718198; font-size: 9px; line-height: 1; text-align: right; }
-    #chart-warning { display: none; position: absolute; inset: 0; place-items: center; padding: 16px; color: var(--muted); background: #0b0f19cc; text-align: center; }
+    .result-value { overflow: hidden; color: #3b2313; font-size: clamp(19px, 1.8vw, 27px); font-weight: 780; letter-spacing: -.03em; text-overflow: ellipsis; white-space: nowrap; }
+    .result-revenue { --result-color: #2f855a; --result-border: #6b9b61; --result-bg: #e5efd8; }
+    .result-cost { --result-color: #2b6cb0; --result-border: #7898bc; --result-bg: #e3ebf2; }
+    .result-net { --result-color: #a05b16; --result-border: #c79a54; --result-bg: #f7e9c4; }
+    .result-value-estimate { --result-color: #6b46c1; --result-border: #9781c5; --result-bg: #ece5f6; }
+    .note { align-self: center; margin: 0; color: #7a5438; font-size: 9px; line-height: 1; text-align: right; }
+    .investor-section[hidden] { display: none !important; }
+    .investor-section { display: grid; grid-template-rows: 20px 34px minmax(184px, 1fr); gap: 8px; min-height: 0; }
+    .investor-title { margin: 0; color: #fff2d6; font-size: 13px; letter-spacing: .04em; }
+    .scenario-controls { display: flex; align-items: center; gap: 7px; }
+    .scenario-button { padding: 5px 10px; border: 2px solid #76551e; border-radius: 4px; color: #3b2313; background: #e5b93b; box-shadow: 0 3px 0 #4a2e19, inset 0 1px 0 #fff8df; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .scenario-button:hover, .scenario-button.active { border-color: #3d2516; background: #f0cb58; }
+    .scenario-button.active { color: #3b2313; }
+    .investor-section .simulator { height: 100%; }
+    dialog { width: min(360px, calc(100vw - 32px)); padding: 20px; border: 2px solid #c59b63; border-radius: 6px; color: #3b2313; background: #f7efe1; box-shadow: 0 5px 0 #4a2e19, 0 20px 70px #24150c99; }
+    dialog::backdrop { background: #24150c99; backdrop-filter: blur(2px); }
+    .secret-form { display: grid; gap: 12px; }
+    .secret-form h2 { color: #3b2313; font-size: 15px; }
+    .secret-form p { margin: 0; color: #7a5438; font-size: 11px; }
+    .secret-form input[type="password"] { width: 100%; padding: 9px 10px; border: 1px solid #b18a56; border-radius: 3px; color: #3b2313; background: #fffaf0; font: inherit; }
+    .secret-error { min-height: 14px; color: #a52d25; font-size: 10px; }
+    .secret-actions { display: flex; justify-content: flex-end; gap: 8px; }
+    .secret-actions button { padding: 7px 11px; border: 2px solid #76551e; border-radius: 4px; color: #3b2313; background: #e5b93b; box-shadow: 0 2px 0 #4a2e19; font: inherit; cursor: pointer; }
+    .secret-actions button[type="submit"] { border-color: #286423; color: #fff9df; background: #46a832; }
+    #chart-warning { display: none; position: absolute; inset: 0; place-items: center; padding: 16px; color: #3b2313; background: #f7efe1eF; text-align: center; }
     .empty { color: var(--muted); font-size: 11px; text-align: center; padding: 10px; }
     @media (max-width: 1050px), (max-height: 650px) {
       body { height: auto; min-height: 100%; overflow: auto; }
-      main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto auto; }
+      main { height: auto; min-height: 100vh; grid-template-rows: auto auto minmax(460px, 1fr) auto; }
       .middle { grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr); min-height: 440px; }
       .simulator { min-height: 204px; }
     }
@@ -629,7 +686,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       .live-badge { font-size: 9px; padding: 6px 8px; }
       .period-control { margin-left: auto; }
       .kpi-value { font-size: 20px; }
-      .sim-results { grid-template-columns: 1fr; }
+      .sim-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .result-card { min-height: 70px; }
     }
   </style>
@@ -638,45 +695,45 @@ HTML_TEMPLATE = r"""<!doctype html>
 <main>
   <header class="header">
     <span class="brand-mark" aria-hidden="true">⬡</span>
-    <h1>VECTARIA.IO — AUDIT &amp; VALORISATION</h1>
-    <span class="live-badge"><span class="live-dot"></span> LIVE TRACKER • 20 MIN CYCLE</span>
+    <h1>VECTARIA.IO — LIVE MONITOR</h1>
+    <span class="live-badge" id="live-badge" title="Live monitor status"><span class="live-dot"></span> LIVE • 20 MIN CYCLE</span>
     <span class="header-spacer"></span>
-    <span class="tracker-health" id="tracker-health" aria-live="polite">Relevé : N/D</span>
-    <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Exporter CSV</a>
+    <span class="tracker-health" id="tracker-health" aria-live="polite">Last update: N/A</span>
+    <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Export CSV</a>
     <div class="period-control">
-      <label for="period-select">PÉRIODE</label>
-      <select id="period-select" aria-label="Période affichée">
-        <option value="all">Toutes les données</option>
-        <option value="24h">24 h</option>
-        <option value="7d">7 jours</option>
+      <label for="period-select">RANGE</label>
+      <select id="period-select" aria-label="Displayed time range">
+        <option value="all">All time</option>
+        <option value="24h">24 hours</option>
+        <option value="7d">7 days</option>
       </select>
     </div>
   </header>
 
-  <section class="kpis" aria-label="Indicateurs clés">
+  <section class="kpis" aria-label="Community live metrics">
     <article class="kpi kpi-blue">
-      <div class="kpi-label">CCU Moyen</div>
+      <div class="kpi-label">Average Live Players</div>
       <svg class="sparkline" id="spark-ccu" viewBox="0 0 100 40" aria-hidden="true"></svg>
-      <div class="kpi-value" id="kpi-ccu">N/D</div>
-      <div class="kpi-sub" id="kpi-ccu-sub">Pic : N/D • Ratio WE/Sem : N/D</div>
+      <div class="kpi-value" id="kpi-ccu">N/A</div>
+      <div class="kpi-sub" id="kpi-ccu-sub">24h low: N/A • 24h peak: N/A • Weekend/weekday: N/A</div>
     </article>
     <article class="kpi kpi-cyan">
-      <div class="kpi-label">Sessions / Jour*</div>
+      <div class="kpi-label">Estimated Sessions / Day</div>
       <svg class="sparkline" id="spark-sessions" viewBox="0 0 100 40" aria-hidden="true"></svg>
-      <div class="kpi-value" id="kpi-sessions">N/D</div>
-      <div class="kpi-sub" id="kpi-sessions-sub">Durée moyenne : N/D</div>
+      <div class="kpi-value" id="kpi-sessions">N/A</div>
+      <div class="kpi-sub" id="kpi-sessions-sub">Assumed session: N/A</div>
     </article>
     <article class="kpi kpi-amber">
-      <div class="kpi-label">Remplissage Infra</div>
+      <div class="kpi-label">Server Capacity Utilization</div>
       <svg class="sparkline" id="spark-fill" viewBox="0 0 100 40" aria-hidden="true"></svg>
-      <div class="kpi-value" id="kpi-fill">N/D</div>
-      <div class="kpi-sub" id="kpi-fill-sub">N/D nœuds actifs • Coût/joueur : N/D</div>
+      <div class="kpi-value" id="kpi-fill">N/A</div>
+      <div class="kpi-sub" id="kpi-fill-sub">N/A active nodes • Capacity: N/A</div>
     </article>
     <article class="kpi kpi-green">
-      <div class="kpi-label">Résultat Net mensuel estimé · pub.</div>
-      <svg class="sparkline" id="spark-net" viewBox="0 0 100 40" aria-hidden="true"></svg>
-      <div class="kpi-value" id="kpi-net">N/D</div>
-      <div class="kpi-sub" id="kpi-net-sub">Point mort : N/D VIP • Valo : N/D</div>
+      <div class="kpi-label">UGC Skin Workshop</div>
+      <svg class="sparkline" id="spark-workshop" viewBox="0 0 100 40" aria-hidden="true"></svg>
+      <div class="kpi-value" id="kpi-workshop">N/A</div>
+      <div class="kpi-sub" id="kpi-workshop-sub">N/A skins • N/A skins/week • Top creator: N/A</div>
     </article>
   </section>
 
@@ -684,12 +741,12 @@ HTML_TEMPLATE = r"""<!doctype html>
     <article class="panel traffic-panel">
       <div class="panel-heading">
         <span class="panel-icon" aria-hidden="true">▥</span>
-        <h2>Trafic Joueurs vs Capacité Serveurs</h2>
+        <h2>Live Players vs Server Capacity</h2>
         <span class="panel-subtitle" id="coverage-label"></span>
       </div>
       <div class="traffic-chart-wrap">
-        <canvas id="traffic-chart" aria-label="Trafic joueurs et capacité serveurs"></canvas>
-        <div id="chart-warning">Chart.js n'a pas pu être chargé. Les indicateurs restent disponibles; vérifiez votre connexion Internet.</div>
+        <canvas id="traffic-chart" aria-label="Live players, Poki audience and server capacity"></canvas>
+        <div id="chart-warning">Chart.js could not be loaded. Metrics are still available; check your internet connection.</div>
       </div>
     </article>
 
@@ -697,111 +754,129 @@ HTML_TEMPLATE = r"""<!doctype html>
       <div>
         <div class="panel-heading">
           <span class="panel-icon" aria-hidden="true">⬡</span>
-          <h2>Structure &amp; Boutique UGC</h2>
+          <h2>Peak Hours &amp; UGC Skin Store</h2>
         </div>
         <div class="hourly-legend">
-          <span class="legend-item"><i class="legend-dot" style="--dot:var(--blue)"></i>Officiel</span>
+          <span class="legend-item"><i class="legend-dot" style="--dot:var(--blue)"></i>Official</span>
           <span class="legend-item"><i class="legend-dot" style="--dot:var(--cyan)"></i>Custom</span>
         </div>
       </div>
-      <div class="hourly-wrap"><canvas id="hourly-chart" aria-label="Moyennes horaires officielles et custom"></canvas></div>
+      <div class="hourly-wrap"><canvas id="hourly-chart" aria-label="Average players by hour: official vs custom"></canvas></div>
       <div>
         <div class="top3-header">
-          <h3>Top 3 Custom Servers</h3>
-          <span class="concentration" id="concentration-badge">Concentration : N/D</span>
+          <h3>Top Custom Servers</h3>
+          <span class="concentration" id="concentration-badge">Top 3 share: N/A</span>
         </div>
         <ol class="top3-list" id="top3-list"></ol>
       </div>
-      <div class="server-leader" id="server-leader-24h" aria-label="Leader serveur sur 24 heures">
-        <span class="server-leader-title">Leader Serveur (24h)</span>
-        <span class="server-leader-average" id="server-leader-average">N/D</span>
-        <span class="server-leader-name" id="server-leader-name">N/D</span>
+      <div class="server-leader" id="server-leader-24h" aria-label="24-hour server leader">
+        <span class="server-leader-title">24h Server Leader</span>
+        <span class="server-leader-average" id="server-leader-average">N/A</span>
+        <span class="server-leader-name" id="server-leader-name">N/A</span>
         <span></span>
-        <span class="server-leader-meta" id="server-leader-meta">Mode/tags : N/D • Pic : N/D • Remplissage : N/D</span>
+        <span class="server-leader-meta" id="server-leader-meta">Mode/tags: N/A • Peak: N/A • Fill: N/A</span>
       </div>
-      <div class="store-insights" aria-label="Indicateurs de la boutique UGC">
+      <div class="store-insights" aria-label="UGC skin store insights">
         <div class="store-metric">
-          <span class="store-metric-label">Créateurs actifs (30 j) / historique • ≥3 skins</span>
-          <span class="store-metric-value" id="store-creators">N/D</span>
+          <span class="store-metric-label">Active creators (30d) / all-time • 3+ skins</span>
+          <span class="store-metric-value" id="store-creators">N/A</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Publications / sem. (30 j) • modèles .glb</span>
-          <span class="store-metric-value" id="store-publishing">N/D</span>
+          <span class="store-metric-label">Publishing / week (30d) • .glb models</span>
+          <span class="store-metric-value" id="store-publishing">N/A</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Prix médian (30 j) • équiv. vidéos récompensées</span>
-          <span class="store-metric-value" id="store-median-coupons">N/D</span>
-          <span class="store-metric-note" id="store-price-bands">Catalogue G/A/P : N/D</span>
+          <span class="store-metric-label">Median price (30d) • rewarded ads equivalent</span>
+          <span class="store-metric-value" id="store-median-coupons">N/A</span>
+          <span class="store-metric-note" id="store-price-bands">Catalog F/A/P: N/A</span>
         </div>
         <div class="store-metric">
-          <span class="store-metric-label">Top créateur du mois</span>
-          <span class="store-metric-value" id="store-top-creator">N/D</span>
+          <span class="store-metric-label">Top creator this month</span>
+          <span class="store-metric-value" id="store-top-creator">N/A</span>
         </div>
       </div>
     </aside>
   </section>
 
-  <section class="simulator" aria-label="Simulateur financier">
+  <section class="investor-section" id="investor-section" aria-label="Financial and valuation simulator" hidden>
+  <h2 class="investor-title">FINANCIAL &amp; VALUATION SIMULATOR</h2>
+  <div class="scenario-controls" aria-label="Revenue scenarios">
+    <button class="scenario-button active" type="button" data-rpm="0.50">Conservative 0.50€</button>
+    <button class="scenario-button" type="button" data-rpm="1.05">Realistic 1.05€</button>
+    <button class="scenario-button" type="button" data-rpm="2.20">Optimized 2.20€</button>
+  </div>
+  <section class="simulator" aria-label="Financial simulator">
     <div class="sim-controls">
-      <h2 class="sim-title"><span class="panel-icon" aria-hidden="true">▦</span>Simulateur Financier</h2>
+      <h3 class="sim-title"><span class="panel-icon" aria-hidden="true">▦</span>Monthly assumptions</h3>
       <label class="slider-row" for="rpm">
-        <span class="slider-label">RPM Net : <span id="rpm-label">0,50 €</span></span>
-        <input id="rpm" type="range" min="0.5" max="3" step="0.1" value="0.5" style="--slider-color:var(--blue)">
-        <output class="slider-value" id="rpm-value">0,50 €</output>
+        <span class="slider-label">Net RPM: <span id="rpm-label">€0.50</span></span>
+        <input id="rpm" type="range" min="0.5" max="3" step="0.05" value="0.5" style="--slider-color:var(--blue)">
+        <output class="slider-value" id="rpm-value">€0.50</output>
       </label>
       <label class="slider-row" for="node-cost">
-        <span class="slider-label">Coût/Nœud : <span id="node-cost-label">300 €</span></span>
+        <span class="slider-label">Cost / node: <span id="node-cost-label">€300</span></span>
         <input id="node-cost" type="range" min="100" max="500" step="10" value="300" style="--slider-color:var(--cyan)">
-        <output class="slider-value" id="node-cost-value">300 €</output>
+        <output class="slider-value" id="node-cost-value">€300</output>
       </label>
       <label class="slider-row" for="vip-rate">
-        <span class="slider-label">Taux joueurs VIP : <span id="vip-label">0,08 %</span></span>
+        <span class="slider-label">VIP conversion rate: <span id="vip-label">0.08%</span></span>
         <input id="vip-rate" type="range" min="0" max="2" step="0.02" value="0.08" style="--slider-color:var(--purple)">
-        <output class="slider-value" id="vip-value">0,08 %</output>
-        <small class="vip-estimate" id="vip-subscriber-estimate">Abonnés VIP estimés / mois : N/D</small>
+        <output class="slider-value" id="vip-value">0.08%</output>
+        <small class="vip-estimate" id="vip-subscriber-estimate">Estimated monthly VIP subscribers: N/A</small>
       </label>
       <label class="slider-row" for="vip-price">
-        <span class="slider-label">Prix VIP : <span id="vip-price-label">9,99 €</span></span>
+        <span class="slider-label">VIP price: <span id="vip-price-label">€9.99</span></span>
         <input id="vip-price" type="range" min="1.99" max="19.99" step="0.50" value="9.99" style="--slider-color:var(--purple)">
-        <output class="slider-value" id="vip-price-value">9,99 €</output>
-      </label>
-      <label class="slider-row" for="session-duration">
-        <span class="slider-label">Durée session : <span id="session-duration-label">15 min</span></span>
-        <input id="session-duration" type="range" min="5" max="45" step="1" value="15" style="--slider-color:var(--amber)">
-        <output class="slider-value" id="session-duration-value">15 min</output>
+        <output class="slider-value" id="vip-price-value">€9.99</output>
       </label>
     </div>
     <div class="sim-results">
       <article class="result-card result-revenue">
-        <div class="result-label">CA Mensuel</div>
-        <div class="result-value" id="result-revenue">N/D</div>
+        <div class="result-label">Monthly Revenue</div>
+        <div class="result-value" id="result-revenue">N/A</div>
       </article>
       <article class="result-card result-cost">
-        <div class="result-label">Coût Infra</div>
-        <div class="result-value" id="result-cost">N/D</div>
+        <div class="result-label">Infrastructure Cost</div>
+        <div class="result-value" id="result-cost">N/A</div>
+      </article>
+      <article class="result-card result-net">
+        <div class="result-label">Estimated Net Result</div>
+        <div class="result-value" id="result-net">N/A</div>
       </article>
       <article class="result-card result-value-estimate">
-        <div class="result-label">Valorisation Estimée 1,5x–2,5x</div>
-        <div class="result-value" id="result-valuation">N/D</div>
+        <div class="result-label">Estimated Valuation (1.5x–2.5x annual net)</div>
+        <div class="result-value" id="result-valuation">N/A</div>
       </article>
     </div>
   </section>
-  <footer class="note">* Sessions/jour = CCU × (1 440 / durée); MAU estimés à 115 × CCU moyen. Revenus VIP nets de 15 % de frais.</footer>
+  </section>
 </main>
+<dialog id="investor-dialog" aria-labelledby="investor-dialog-title">
+  <form class="secret-form" id="investor-form" method="dialog">
+    <h2 id="investor-dialog-title">Investor access</h2>
+    <p>Enter the access phrase to reveal the private financial simulator.</p>
+    <input id="investor-password" type="password" autocomplete="current-password" aria-label="Access phrase" required>
+    <div class="secret-error" id="investor-error" role="status" aria-live="polite"></div>
+    <div class="secret-actions">
+      <button type="button" id="investor-cancel">Cancel</button>
+      <button type="submit">Continue</button>
+    </div>
+  </form>
+</dialog>
 
 <script>
 const DATA = __DATA__;
 const $ = id => document.getElementById(id);
 const samples = DATA.samples || [];
 const fmt = (value, digits=0) => {
-  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "N/D";
-  return Number(value).toLocaleString("fr-FR", {minimumFractionDigits:digits, maximumFractionDigits:digits});
+  if (value === null || value === undefined || !Number.isFinite(Number(value))) return "N/A";
+  return Number(value).toLocaleString("en-GB", {minimumFractionDigits:digits, maximumFractionDigits:digits});
 };
-const euro = (value, digits=0) => new Intl.NumberFormat("fr-FR", {
+const euro = (value, digits=0) => new Intl.NumberFormat("en-IE", {
   style:"currency", currency:"EUR", minimumFractionDigits:digits, maximumFractionDigits:digits
 }).format(value);
 const compactRange = (low, high) => {
-  if (low === null || high === null) return "N/D";
+  if (low === null || high === null) return "N/A";
   if (low >= 10000 && high >= 10000) return `${fmt(low / 1000)}–${fmt(high / 1000)} k€`;
   return `${euro(low)} – ${euro(high)}`;
 };
@@ -825,6 +900,7 @@ function parisDateTime(sample) {
 }
 let trafficChart = null;
 let hourlyChart = null;
+const SESSION_DURATION = 15;
 
 function activeRange() {
   const period = $("period-select").value;
@@ -894,7 +970,7 @@ function calculateMetrics(range) {
     ? weekendAverage / weekdayAverage
     : null;
 
-  const sessionDuration = Number($("session-duration").value);
+  const sessionDuration = SESSION_DURATION;
   const sessionsPerDay = ccu === null
     ? null
     : ccu * (1440 / sessionDuration);
@@ -985,35 +1061,15 @@ function financials(metrics) {
   };
 }
 
-function trendForProfit(range, rpm, nodeCost, vipRate, vipPrice, sessionDuration) {
-  return range.map(sample => {
-    if (sample.total_joueurs === null) return null;
-    const playerHoursMonth = sample.total_joueurs * 24 * 30;
-    const monthlySessions = playerHoursMonth * (60 / sessionDuration);
-    const effectiveRpm = rpm * (sessionDuration / 15);
-    const advertising = monthlySessions * effectiveRpm / 1000;
-    const estimatedMau = sample.total_joueurs * 115;
-    const vip = estimatedMau * (vipRate / 100) * vipPrice * 0.85;
-    return advertising + vip - (sample.noeuds_physiques || 0) * nodeCost;
-  });
-}
-
-function renderSparklines(range, metrics, finance) {
+function renderSparklines(metrics) {
   sparkline("spark-ccu", metrics.analysis.map(sample => sample.total_joueurs));
   sparkline("spark-sessions", metrics.analysis.map(sample =>
     sample.total_joueurs === null
       ? null
-      : sample.total_joueurs * (1440 / finance.sessionDuration)
+      : sample.total_joueurs * (1440 / SESSION_DURATION)
   ));
   sparkline("spark-fill", metrics.analysis.map(sample => sample.taux_remplissage_pct));
-  sparkline("spark-net", trendForProfit(
-    range,
-    finance.rpm,
-    finance.nodeCost,
-    finance.vipRate,
-    finance.vipPrice,
-    finance.sessionDuration
-  ));
+  sparkline("spark-workshop", (DATA.store || []).map(day => day.total_skins));
 }
 
 function renderTopThree() {
@@ -1023,7 +1079,7 @@ function renderTopThree() {
   if (!servers.length) {
     const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = "Aucun relevé custom détaillé.";
+    empty.textContent = "No detailed custom server readings.";
     list.appendChild(empty);
   } else {
     servers.forEach((server, index) => {
@@ -1044,16 +1100,16 @@ function renderTopThree() {
   const concentration = DATA.top3_custom_share_pct;
   setText(
     "concentration-badge",
-    `Concentration : ${concentration === null ? "N/D" : `${fmt(concentration,1)} %`}`,
+    `Top 3 share: ${concentration === null ? "N/A" : `${fmt(concentration,1)}%`}`,
   );
 }
 
 function renderServerLeader() {
   const leader = DATA.server_leader_24h;
   if (!leader) {
-    setText("server-leader-name", "Aucune donnée serveur sur 24 h");
-    setText("server-leader-average", "N/D");
-    setText("server-leader-meta", "Mode/tags : N/D • Pic : N/D • Remplissage : N/D");
+    setText("server-leader-name", "No server data for the last 24 hours");
+    setText("server-leader-average", "N/A");
+    setText("server-leader-meta", "Mode/tags: N/A • Peak: N/A • Fill: N/A");
     return;
   }
   const serverType = leader.kind === "custom" ? "Custom" : "Official";
@@ -1062,21 +1118,21 @@ function renderServerLeader() {
         .split(",")
         .map(tag => tag.trim())
         .filter(tag => tag && tag.toLowerCase() !== "official")
-        .join(", ") || "N/D"
+        .join(", ") || "N/A"
     : leader.mode_or_tags;
   setText("server-leader-name", leader.name);
-  setText("server-leader-average", `${fmt(leader.average_players,1)} j moy.`);
+  setText("server-leader-average", `${fmt(leader.average_players,1)} avg players`);
   setText(
     "server-leader-meta",
-    `${serverType} • ${modeOrTags} • Pic ${fmt(leader.peak_players)} • Rempl. ${
-      leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
+    `${serverType} • ${modeOrTags} • Peak ${fmt(leader.peak_players)} • Fill ${
+      leader.fill_pct === null ? "N/A" : `${fmt(leader.fill_pct,1)}%`
     }`,
   );
   $("server-leader-24h").title =
-    `${leader.name} (${serverType} • ${modeOrTags}) : ${fmt(leader.average_players,1)} joueurs moyens sur 24 h.`;
+    `${leader.name} (${serverType} • ${modeOrTags}): ${fmt(leader.average_players,1)} average players over the last 24 hours.`;
   $("server-leader-meta").title =
-    `${serverType} • ${leader.kind === "custom" ? "Tags" : "Mode"} : ${modeOrTags} • Pic 24 h : ${fmt(leader.peak_players)} joueurs • Remplissage moyen : ${
-      leader.fill_pct === null ? "N/D" : `${fmt(leader.fill_pct,1)} %`
+    `${serverType} • ${leader.kind === "custom" ? "Tags" : "Mode"}: ${modeOrTags} • 24h peak: ${fmt(leader.peak_players)} players • Average fill: ${
+      leader.fill_pct === null ? "N/A" : `${fmt(leader.fill_pct,1)}%`
     }`;
 }
 
@@ -1110,23 +1166,28 @@ const auditMarkersPlugin = {
       context.beginPath();
       context.moveTo(x, area.top);
       context.lineTo(x, area.bottom);
-      context.strokeStyle = skinTime ? "#64748b" : "#475569";
-      context.lineWidth = skinTime ? 3 : 1;
+      if (skinTime) {
+        context.strokeStyle = "#d4a64a";
+        context.lineWidth = 5;
+        context.stroke();
+      }
+      context.strokeStyle = skinTime ? "#6b46c1" : "rgba(92, 58, 33, 0.15)";
+      context.lineWidth = skinTime ? 2.5 : 1;
       context.stroke();
       if (skinTime) {
-        const label = "00:05 SKINS";
+        const label = "00:05 SKIN SCAN";
         context.font = "700 9px Inter, Arial, sans-serif";
         const width = context.measureText(label).width + 14;
         const left = Math.max(area.left, Math.min(area.right - width, x - width / 2));
-        const top = Math.max(2, area.top - 19);
+        const top = Math.min(area.bottom - 18, area.top + 5);
         context.beginPath();
         context.roundRect(left, top, width, 16, 8);
-        context.fillStyle = "#182436";
+        context.fillStyle = "#f7efe1";
         context.fill();
-        context.strokeStyle = "#475569";
-        context.lineWidth = 1;
+        context.strokeStyle = "#d4a64a";
+        context.lineWidth = 1.5;
         context.stroke();
-        context.fillStyle = "#d8e2ef";
+        context.fillStyle = "#3d2516";
         context.textAlign = "center";
         context.textBaseline = "middle";
         context.fillText(label, left + width / 2, top + 8);
@@ -1138,9 +1199,9 @@ const auditMarkersPlugin = {
         context.font = "9px Inter, Arial, sans-serif";
         context.textAlign = "right";
         context.textBaseline = "bottom";
-        context.fillStyle = "rgba(255,255,255,.62)";
+        context.fillStyle = "#5c3a21";
         context.fillText(
-          `Moy. 24h : ${fmt(options.average24h)}`,
+          `24h avg: ${fmt(options.average24h)}`,
           area.right - 4,
           averageY - 3
         );
@@ -1195,8 +1256,8 @@ function drawCharts(range, metrics) {
         {
           label: "Official Players",
           data: range.map(sample => sample.joueurs_officiels),
-          borderColor: "#4e73ff",
-          backgroundColor: "rgba(78,115,255,.62)",
+          borderColor: "#2b6cb0",
+          backgroundColor: "rgba(43,108,176,.38)",
           fill: true,
           stack: "players",
           pointRadius: 0,
@@ -1207,8 +1268,8 @@ function drawCharts(range, metrics) {
         {
           label: "Custom Players",
           data: range.map(sample => sample.joueurs_custom),
-          borderColor: "#22d3c5",
-          backgroundColor: "rgba(34,211,197,.50)",
+          borderColor: "#2f855a",
+          backgroundColor: "rgba(47,133,90,.34)",
           fill: true,
           stack: "players",
           pointRadius: 0,
@@ -1219,8 +1280,8 @@ function drawCharts(range, metrics) {
         {
           label: "Total Server Capacity",
           data: range.map(sample => sample.capacite_totale),
-          borderColor: "#f5a623",
-          backgroundColor: "#f5a623",
+          borderColor: "#dd6b20",
+          backgroundColor: "#dd6b20",
           borderDash: [8, 6],
           fill: false,
           pointRadius: 0,
@@ -1240,8 +1301,8 @@ function drawCharts(range, metrics) {
               ? null
               : Number(value);
           }),
-          borderColor: "#2bd692",
-          backgroundColor: "#2bd692",
+          borderColor: "#6b46c1",
+          backgroundColor: "#6b46c1",
           borderDash: [3, 5],
           fill: false,
           pointRadius: 0,
@@ -1251,10 +1312,10 @@ function drawCharts(range, metrics) {
           yAxisID: "y"
         },
         {
-          label: "Moyenne joueurs 24h",
+          label: "24h Average Players",
           data: moyenne24hData,
-          borderColor: "rgba(255, 255, 255, 0.45)",
-          backgroundColor: "rgba(255, 255, 255, 0.45)",
+          borderColor: "#5c3a21",
+          backgroundColor: "#5c3a21",
           borderDash: [3, 4],
           fill: false,
           pointRadius: 0,
@@ -1273,9 +1334,14 @@ function drawCharts(range, metrics) {
         legend: {
           position: "top",
           align: "end",
-          labels: {color:"#c8d4e5", usePointStyle:true, boxWidth:8, boxHeight:8, padding:14, font:{size:10}}
+          labels: {color:"#3b2313", usePointStyle:true, boxWidth:8, boxHeight:8, padding:14, font:{size:10}}
         },
         tooltip: {
+          backgroundColor: "#fffaf0",
+          titleColor: "#3b2313",
+          bodyColor: "#3b2313",
+          borderColor: "#c59b63",
+          borderWidth: 1,
           callbacks: {
             title(items) {
               const sample = range[items[0].dataIndex];
@@ -1287,8 +1353,8 @@ function drawCharts(range, metrics) {
                 ? DATA.snapshot_leaders[sample.snapshot_key]
                 : null;
               return leader
-                ? `Leader serveur : ${leader.name} • ${fmt(leader.players)} joueurs`
-                : "Leader serveur : N/D";
+                ? `Top server: ${leader.name} • ${fmt(leader.players)} players`
+                : "Top server: N/A";
             }
           }
         },
@@ -1301,7 +1367,7 @@ function drawCharts(range, metrics) {
         x: {
           grid: {display:false},
           ticks: {
-            color:"#8190a6",
+            color:"#3b2313",
             maxTicksLimit:12,
             autoSkip:true,
             maxRotation:0,
@@ -1317,16 +1383,16 @@ function drawCharts(range, metrics) {
           stacked:true,
           min:0,
           max:sharedScale,
-          title:{display:true, text:"Joueurs", color:"#91a0b6", font:{size:9}},
-          ticks:{color:"#91a0b6", font:{size:9}},
-          grid:{color:"rgba(55,72,97,.48)"}
+          title:{display:true, text:"Players", color:"#3b2313", font:{size:9}},
+          ticks:{color:"#3b2313", font:{size:9}},
+          grid:{color:"rgba(92, 58, 33, 0.12)"}
         },
         y1: {
           position:"right",
           min:0,
           max:sharedScale,
-          title:{display:true, text:"Capacité", color:"#f5a623", font:{size:9}},
-          ticks:{color:"#f5a623", font:{size:9}},
+          title:{display:true, text:"Capacity", color:"#3b2313", font:{size:9}},
+          ticks:{color:"#3b2313", font:{size:9}},
           grid:{drawOnChartArea:false}
         }
       }
@@ -1339,17 +1405,28 @@ function drawCharts(range, metrics) {
     data:{
       labels:Array.from({length:24}, (_, hour) => `${hour}h`),
       datasets:[
-        {label:"Officiel", data:metrics.hourlyOfficial, backgroundColor:"#4e73ff", borderRadius:2, barPercentage:.82, categoryPercentage:.78},
-        {label:"Custom", data:metrics.hourlyCustom, backgroundColor:"#22d3c5", borderRadius:2, barPercentage:.82, categoryPercentage:.78}
+        {label:"Official", data:metrics.hourlyOfficial, backgroundColor:"#2b6cb0", borderRadius:2, barPercentage:.82, categoryPercentage:.78},
+        {label:"Custom", data:metrics.hourlyCustom, backgroundColor:"#2f855a", borderRadius:2, barPercentage:.82, categoryPercentage:.78}
       ]
     },
     options:{
       responsive:true,
       maintainAspectRatio:false,
-      plugins:{legend:{display:false}, tooltip:{mode:"index",intersect:false}},
+      plugins:{
+        legend:{display:false},
+        tooltip:{
+          mode:"index",
+          intersect:false,
+          backgroundColor:"#fffaf0",
+          titleColor:"#3b2313",
+          bodyColor:"#3b2313",
+          borderColor:"#c59b63",
+          borderWidth:1
+        }
+      },
       scales:{
-        x:{grid:{display:false}, ticks:{color:"#91a0b6", maxRotation:0, autoSkip:false, callback(value,index){return index % 4 === 0 ? `${index}h` : "";}, font:{size:8}}},
-        y:{beginAtZero:true, ticks:{color:"#91a0b6", maxTicksLimit:4, font:{size:8}}, grid:{color:"rgba(55,72,97,.38)"}}
+        x:{grid:{display:false}, ticks:{color:"#3b2313", maxRotation:0, autoSkip:false, callback(value,index){return index % 4 === 0 ? `${index}h` : "";}, font:{size:8}}},
+        y:{beginAtZero:true, ticks:{color:"#3b2313", maxTicksLimit:4, font:{size:8}}, grid:{color:"rgba(92, 58, 33, 0.12)"}}
       }
     }
   });
@@ -1359,64 +1436,70 @@ function updateDashboard() {
   const range = activeRange();
   const metrics = calculateMetrics(range);
   const finance = financials(metrics);
-  const min24hText = metrics.min24h === null ? "N/D" : fmt(metrics.min24h);
-  const peak24hText = metrics.peak24h === null ? "N/D" : fmt(metrics.peak24h);
-  const ratioText = metrics.weekendRatio === null ? "N/D" : `${fmt(metrics.weekendRatio,2)}x`;
+  const min24hText = metrics.min24h === null ? "N/A" : fmt(metrics.min24h);
+  const peak24hText = metrics.peak24h === null ? "N/A" : fmt(metrics.peak24h);
+  const ratioText = metrics.weekendRatio === null ? "N/A" : `${fmt(metrics.weekendRatio,2)}x`;
   setText("kpi-ccu", fmt(metrics.ccu,0));
   setText(
     "kpi-ccu-sub",
-    `Min 24h : ${min24hText} • Pic 24h : ${peak24hText} • Ratio WE/Sem : ${ratioText}`,
+    `24h low: ${min24hText} • 24h peak: ${peak24hText} • Weekend/weekday: ${ratioText}`,
   );
 
-  setText("kpi-sessions", metrics.sessionsPerDay === null ? "N/D" : fmt(metrics.sessionsPerDay,0));
+  setText("kpi-sessions", metrics.sessionsPerDay === null ? "N/A" : fmt(metrics.sessionsPerDay,0));
   setText(
     "kpi-sessions-sub",
-    `Durée moyenne : ${fmt(metrics.sessionDuration,0)} min`,
+    `Assumed session duration: ${fmt(metrics.sessionDuration,0)} min`,
   );
   setText(
     "vip-subscriber-estimate",
     finance.vipSubscribers === null
-      ? "Abonnés VIP estimés / mois : N/D"
-      : `≈ ${fmt(finance.vipSubscribers)} abonnés VIP/mois • MAU estimés : ${fmt(finance.estimatedMau)}`,
+      ? "Estimated monthly VIP subscribers: N/A"
+      : `≈ ${fmt(finance.vipSubscribers)} estimated VIP subscribers/month • Estimated MAU: ${fmt(finance.estimatedMau)}`,
   );
   renderStoreInsights();
 
-  setText("kpi-fill", metrics.fill === null ? "N/D" : `${fmt(metrics.fill,1)} %`);
-  const costPerPlayer = metrics.ccu > 0 && metrics.nodes !== null
-    ? metrics.nodes * Number($("node-cost").value) / metrics.ccu
-    : null;
+  setText("kpi-fill", metrics.fill === null ? "N/A" : `${fmt(metrics.fill,1)}%`);
+  const instanceRangeText = metrics.instanceRange
+    ? `${fmt(metrics.instanceRange[0])}–${fmt(metrics.instanceRange[1])} official instances`
+    : "Official instance range: N/A";
   setText(
     "kpi-fill-sub",
-    `${fmt(metrics.nodes,1)} nœuds actifs moyens • Coût/joueur : ${costPerPlayer === null ? "N/D" : `${euro(costPerPlayer,2)}/mois`}`,
+    `${fmt(metrics.nodes,1)} average active nodes • ${instanceRangeText}`,
   );
 
-  const netText = `${finance.net >= 0 ? "+" : ""}${euro(finance.net)}/mois`;
-  setText("kpi-net", netText);
-  $("kpi-net").style.color = finance.net >= 0 ? "var(--green)" : "#ff7885";
-  const valuationText = finance.valuationLow === null
-    ? "N/D"
-    : `${euro(finance.valuationLow)} – ${euro(finance.valuationHigh)}`;
+  const latestStore = DATA.latest_store || {};
+  const storeInsights = DATA.store_insights || {};
+  const topCreator = storeInsights.top_creator_month || "N/A";
+  setText("kpi-workshop", latestStore.total_skins === null || latestStore.total_skins === undefined
+    ? "N/A"
+    : fmt(latestStore.total_skins));
   setText(
-    "kpi-net-sub",
-    `Point mort : ${finance.breakEven === null ? "N/D" : fmt(finance.breakEven)} abonnés VIP • Valo : ${valuationText}`,
+    "kpi-workshop-sub",
+    `${storeInsights.skins_per_week_30d === null || storeInsights.skins_per_week_30d === undefined
+      ? "N/A"
+      : `+${fmt(storeInsights.skins_per_week_30d,1)} skins/week`} • Top creator: ${topCreator}`,
   );
 
   setText("result-revenue", euro(finance.monthlyRevenue));
   setText("result-cost", euro(finance.monthlyCost));
-  setText("result-valuation", compactRange(finance.valuationLow, finance.valuationHigh));
+  setText("result-net", `${finance.net >= 0 ? "+" : ""}${euro(finance.net)}`);
+  const valuationText = finance.valuationLow === null
+    ? "N/A"
+    : compactRange(finance.valuationLow, finance.valuationHigh);
+  setText("result-valuation", valuationText);
   $("result-valuation").title = valuationText;
   setText(
     "coverage-label",
-    `${range.length} relevé(s) · Inst. off. : ${
+    `${range.length} readings · Official instances: ${
       metrics.instanceRange
         ? `${fmt(metrics.instanceRange[0])}–${fmt(metrics.instanceRange[1])}`
-        : "N/D"
+        : "N/A"
     } · ${range.length
       ? `${parisDateTime(range[0]).label} → ${parisDateTime(range[range.length - 1]).label}`
-      : "Aucune donnée"} (Paris)`,
+      : "No data"} (Paris time)`,
   );
 
-  renderSparklines(range, metrics, finance);
+  renderSparklines(metrics);
   drawCharts(range, metrics);
 }
 
@@ -1425,17 +1508,14 @@ function updateSliderLabels() {
   const nodeCost = Number($("node-cost").value);
   const vipRate = Number($("vip-rate").value);
   const vipPrice = Number($("vip-price").value);
-  const sessionDuration = Number($("session-duration").value);
   setText("rpm-label", euro(rpm,2));
   setText("rpm-value", euro(rpm,2));
   setText("node-cost-label", euro(nodeCost));
   setText("node-cost-value", euro(nodeCost));
-  setText("vip-label", `${fmt(vipRate,2)} %`);
-  setText("vip-value", `${fmt(vipRate,2)} %`);
+  setText("vip-label", `${fmt(vipRate,2)}%`);
+  setText("vip-value", `${fmt(vipRate,2)}%`);
   setText("vip-price-label", euro(vipPrice,2));
   setText("vip-price-value", euro(vipPrice,2));
-  setText("session-duration-label", `${fmt(sessionDuration)} min`);
-  setText("session-duration-value", `${fmt(sessionDuration)} min`);
 }
 
 function updateTrackerHealth() {
@@ -1443,20 +1523,20 @@ function updateTrackerHealth() {
   const timestamp = DATA.latest_sample && DATA.latest_sample.timestamp;
   const measuredAt = timestamp ? Date.parse(timestamp) : NaN;
   if (!Number.isFinite(measuredAt)) {
-    badge.textContent = "Relevé indisponible";
+    badge.textContent = "Last update: unavailable";
     badge.classList.add("stale");
     badge.removeAttribute("title");
     return;
   }
   const elapsedMinutes = Math.max(0, Math.floor((Date.now() - measuredAt) / 60000));
   const ageLabel = elapsedMinutes < 1
-    ? "à l’instant"
+    ? "just now"
     : elapsedMinutes < 60
-      ? `il y a ${elapsedMinutes} min`
-      : `il y a ${Math.floor(elapsedMinutes / 60)} h ${elapsedMinutes % 60} min`;
-  badge.textContent = `Dernier relevé : ${ageLabel}`;
+      ? `${elapsedMinutes} min ago`
+      : `${Math.floor(elapsedMinutes / 60)}h ${elapsedMinutes % 60}m ago`;
+  badge.textContent = `Last update: ${ageLabel}`;
   badge.classList.toggle("stale", elapsedMinutes > 35);
-  badge.title = `Horodatage Europe/Paris : ${new Date(measuredAt).toLocaleString("fr-FR", {timeZone:"Europe/Paris"})}`;
+  badge.title = `Timestamp (Paris time): ${new Date(measuredAt).toLocaleString("en-GB", {timeZone:"Europe/Paris"})}`;
 }
 
 function renderStoreInsights() {
@@ -1468,19 +1548,19 @@ function renderStoreInsights() {
     "store-creators",
     `${fmt(activeCreators)} / ${fmt(historicalCreators)} • ${
       activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined
-        ? "N/D"
-        : `${fmt(activeCreatorsThreePlus,1)} % ≥3`
+        ? "N/A"
+        : `${fmt(activeCreatorsThreePlus,1)}% with 3+`
     }`,
   );
   $("store-creators").title =
-    `${fmt(activeCreators)} créateurs ont publié sur 30 jours sur ${fmt(historicalCreators)} créateurs historiques; ` +
-    `${fmt(store.active_creators_3plus_count)} créateurs actifs ont publié au moins 3 skins ` +
-    `(${activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined ? "N/D" : `${fmt(activeCreatorsThreePlus,1)} % des créateurs actifs`}).`;
+    `${fmt(activeCreators)} creators published in the last 30 days out of ${fmt(historicalCreators)} all-time creators; ` +
+    `${fmt(store.active_creators_3plus_count)} active creators published at least 3 skins ` +
+    `(${activeCreatorsThreePlus === null || activeCreatorsThreePlus === undefined ? "N/A" : `${fmt(activeCreatorsThreePlus,1)}% of active creators`}).`;
   setText(
     "store-publishing",
     store.skins_per_week_30d === null || store.skins_per_week_30d === undefined
-      ? "N/D"
-      : `${fmt(store.skins_per_week_30d,1)} skins/sem • ${fmt(store.share_3d_30d_pct,1)} % 3D`,
+      ? "N/A"
+      : `${fmt(store.skins_per_week_30d,1)} skins/week • ${fmt(store.share_3d_30d_pct,1)}% 3D`,
   );
   const priceShares = store.catalog_price_shares || {};
   const freeShare = priceShares.free;
@@ -1493,30 +1573,30 @@ function renderStoreInsights() {
   setText(
     "store-median-coupons",
     medianPrice === null || medianPrice === undefined
-      ? "N/D"
-      : `${fmt(medianPrice,1)} coupons • ≈${fmt(rewardedVideos)} pubs`,
+      ? "N/A"
+      : `${fmt(medianPrice,1)} coupons • ≈${fmt(rewardedVideos)} ads`,
   );
   $("store-median-coupons").title =
     medianPrice === null || medianPrice === undefined
-      ? "Prix médian indisponible pour les skins publiés au cours des 30 derniers jours."
-      : `Prix médian des skins publiés sur 30 jours; estimation basée sur 10 coupons par publicité récompensée.`;
+      ? "Median price is unavailable for skins published in the last 30 days."
+      : "Median price of skins published in the last 30 days; ad estimate assumes 10 coupons per rewarded ad.";
   setText(
     "store-price-bands",
     freeShare === null || freeShare === undefined
-      ? "Catalogue G/A/P : N/D"
-      : `Catalogue G/A/P : ${fmt(freeShare,1)} / ${fmt(accessibleShare,1)} / ${fmt(prestigeShare,1)} %`,
+      ? "Catalog mix (free / accessible / prestige): N/A"
+      : `Free / accessible / prestige: ${fmt(freeShare,1)}% / ${fmt(accessibleShare,1)}% / ${fmt(prestigeShare,1)}%`,
   );
   $("store-price-bands").title =
-    `Répartition de ${fmt(store.priced_catalog_count)} skins tarifés : gratuit à 0, accessible de 1 à 50, prestige au-dessus de 50 coupons.`;
+    `Price distribution across ${fmt(store.priced_catalog_count)} priced skins: free at 0, accessible from 1 to 50, prestige above 50 coupons.`;
   setText(
     "store-top-creator",
     store.top_creator_month
       ? `${store.top_creator_month} • ${fmt(store.top_creator_month_skins)} skins`
-      : "N/D",
+      : "N/A",
   );
   $("store-top-creator").title = store.top_creator_month
-    ? `${fmt(store.top_creator_month_skins)} skin(s) créé(s) ce mois-ci.`
-    : "Aucune publication attribuable ce mois-ci dans le cache.";
+    ? `${fmt(store.top_creator_month_skins)} skins published this month.`
+    : "No attributable creator publications this month in the available data.";
 }
 
 renderTopThree();
@@ -1524,15 +1604,85 @@ renderServerLeader();
 updateSliderLabels();
 updateTrackerHealth();
 setInterval(updateTrackerHealth, 30000);
-["rpm", "node-cost", "vip-rate", "vip-price", "session-duration"].forEach(id =>
+["rpm", "node-cost", "vip-rate", "vip-price"].forEach(id =>
   $(id).addEventListener("input", () => {
     updateSliderLabels();
     updateDashboard();
   })
 );
+document.querySelectorAll(".scenario-button").forEach(button => {
+  button.addEventListener("click", () => {
+    $("rpm").value = button.dataset.rpm;
+    document.querySelectorAll(".scenario-button").forEach(option =>
+      option.classList.toggle("active", option === button)
+    );
+    updateSliderLabels();
+    updateDashboard();
+  });
+});
 $("period-select").addEventListener("change", updateDashboard);
-setText("coverage-label", `${DATA.sample_count} relevé(s) · ${DATA.coverage_start} → ${DATA.coverage_end} (Paris)`);
+setText("coverage-label", `${DATA.sample_count} readings · ${DATA.coverage_start} → ${DATA.coverage_end} (Paris time)`);
 updateDashboard();
+
+const investorDialog = $("investor-dialog");
+const investorForm = $("investor-form");
+const investorHash = "441916106b8cbb627272f01c1077ad042bdb0b52e8c1d9b6367682ff2b8c9415";
+function openInvestorPrompt() {
+  if ($("investor-section").hidden && !investorDialog.open) {
+    $("investor-error").textContent = "";
+    $("investor-password").value = "";
+    investorDialog.showModal();
+    $("investor-password").focus();
+  }
+}
+$("live-badge").addEventListener("click", () => {
+  $("live-badge").dataset.clickCount = String(Number($("live-badge").dataset.clickCount || 0) + 1);
+  clearTimeout(Number($("live-badge").dataset.clickTimer));
+  const count = Number($("live-badge").dataset.clickCount);
+  if (count >= 5) {
+    $("live-badge").dataset.clickCount = "0";
+    openInvestorPrompt();
+  } else {
+    $("live-badge").dataset.clickTimer = String(setTimeout(() => {
+      $("live-badge").dataset.clickCount = "0";
+    }, 1800));
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === "k") {
+    event.preventDefault();
+    openInvestorPrompt();
+  }
+});
+$("investor-cancel").addEventListener("click", () => investorDialog.close());
+investorForm.addEventListener("submit", async event => {
+  event.preventDefault();
+  const error = $("investor-error");
+  if (!globalThis.crypto || !globalThis.crypto.subtle) {
+    error.textContent = "Secure password verification is unavailable in this browser context.";
+    return;
+  }
+  let submittedHash;
+  try {
+    const bytes = new TextEncoder().encode($("investor-password").value);
+    const digest = await crypto.subtle.digest("SHA-256", bytes);
+    submittedHash = Array.from(new Uint8Array(digest), byte =>
+      byte.toString(16).padStart(2, "0")
+    ).join("");
+  } catch (verificationError) {
+    error.textContent = "Password verification failed in this browser context.";
+    console.error("Investor password hash verification failed.", verificationError);
+    return;
+  }
+  if (submittedHash !== investorHash) {
+    error.textContent = "Incorrect access phrase.";
+    $("investor-password").select();
+    return;
+  }
+  $("investor-section").hidden = false;
+  investorDialog.close();
+  document.querySelector(".investor-section").scrollIntoView({block:"nearest", behavior:"smooth"});
+});
 </script>
 </body>
 </html>
