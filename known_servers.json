@@ -472,6 +472,16 @@
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7749": {
     "mode": "survival",
     "serverName": "guest-server-tllqx-td8gq",
+    "echecs_consecutifs": 1
+  },
+  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7514": {
+    "mode": "peaceful",
+    "serverName": "guest-server-tllqx-s7lnf",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7766": {
+    "mode": "creative",
+    "serverName": "guest-server-tllqx-sqqvh",
     "echecs_consecutifs": 0
   }
 }
