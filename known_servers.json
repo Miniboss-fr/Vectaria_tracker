@@ -7,7 +7,7 @@
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7138": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-6g9gp",
-    "echecs_consecutifs": 1
+    "echecs_consecutifs": 2
   },
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7283": {
     "mode": "peaceful",
@@ -47,12 +47,7 @@
   "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7571": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-k86lg",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7276": {
-    "mode": "survival",
-    "serverName": "guest-server-mtpgk-9dhvx",
-    "echecs_consecutifs": 2
+    "echecs_consecutifs": 1
   },
   "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7065": {
     "mode": "creative",
@@ -284,11 +279,6 @@
     "serverName": "guest-server-mtpgk-lndhq",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7410": {
-    "mode": "peaceful",
-    "serverName": "guest-server-mtpgk-vjhkj",
-    "echecs_consecutifs": 2
-  },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7616": {
     "mode": "creative",
     "serverName": "guest-server-mtpgk-b6rcm",
@@ -457,6 +447,31 @@
   "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7707": {
     "mode": "creative",
     "serverName": "guest-server-mtpgk-tphl7",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7346": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-mr96t",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7232": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-pkm5q",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7535": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-drrtd",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-5380f386802c930a.gm.vectaria.io:7201": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-r2kgh",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7027": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-q6ch7",
     "echecs_consecutifs": 0
   }
 }
