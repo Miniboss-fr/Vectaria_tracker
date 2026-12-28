@@ -660,6 +660,8 @@ HTML_TEMPLATE = r"""<!doctype html>
       font-weight: 700;
       white-space: nowrap;
     }
+    .tracker-status-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
+    .last-game-update { color: #f5ead6; font-size: 8px; line-height: 1.1; text-align: center; white-space: nowrap; }
     .tracker-health.stale { color: #3b2313; border-color: #7c561a; background: #e5b93b; }
     .export-button { color: #3b2313; border-color: #76551e; background: #e5b93b; text-decoration: none; }
     .export-button:hover { background: #f0cb58; transform: translateY(-1px); }
@@ -850,10 +852,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     .skin-filter:hover, .skin-filter.active { color: #fff8ef; border-color: #5b3778; background: #6b46c1; }
     .skin-explorer-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(220px, 3fr); gap: 12px; min-height: 0; }
     .skin-grid-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-width: 0; min-height: 0; }
-    .skin-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; gap: 9px; min-height: 0; padding: 2px 4px 8px 2px; overflow: auto; }
-    .skin-card { min-width: 0; overflow: hidden; border: 1px solid #c59b63; border-radius: 5px; background: #fffaf0; box-shadow: 0 2px 0 #d5bd98; }
-    .skin-preview { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #e8dcc8; }
-    .skin-preview-placeholder { display: grid; width: 100%; aspect-ratio: 1 / 1; place-items: center; padding: 8px; color: #7a5438; background: #e8dcc8; font-size: 9px; text-align: center; }
+    .skin-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: max-content; align-content: start; gap: 9px; min-height: 0; padding: 2px 4px 8px 2px; overflow: auto; }
+    .skin-card { width: 100%; height: auto; min-height: 190px; min-width: 0; overflow: hidden; border: 1px solid #c59b63; border-radius: 5px; background: #fffaf0; box-shadow: 0 2px 0 #d5bd98; }
+    .skin-preview { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: contain; background: rgba(92, 58, 33, 0.08); }
+    .skin-preview-placeholder { display: grid; width: 100%; aspect-ratio: 1 / 1; place-items: center; padding: 8px; color: #7a5438; background: rgba(92, 58, 33, 0.08); font-size: 9px; text-align: center; }
     .skin-card-body { display: grid; gap: 3px; padding: 6px; }
     .skin-name { overflow: hidden; color: #3b2313; font-size: 10px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
     .skin-creator { overflow: hidden; color: #7a5438; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
@@ -918,7 +920,10 @@ HTML_TEMPLATE = r"""<!doctype html>
     <h1>VECTARIA.IO — LIVE MONITOR</h1>
     <span class="live-badge" id="live-badge" title="Live monitor status"><span class="live-dot"></span> LIVE • 15 MIN CYCLE</span>
     <span class="header-spacer"></span>
-    <span class="tracker-health" id="tracker-health" aria-live="polite">Last update: N/A</span>
+    <div class="tracker-status-wrap">
+      <span class="tracker-health" id="tracker-health" aria-live="polite">SERVERS: OPERATIONAL</span>
+      <span class="last-game-update" id="last-game-update" aria-live="polite">Last Game Update Detected: None recorded</span>
+    </div>
     <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Export CSV</a>
     <div class="period-control">
       <label for="period-select">RANGE</label>
@@ -1841,6 +1846,7 @@ function updateSliderLabels() {
 
 function updateTrackerHealth() {
   const badge = $("tracker-health");
+  const lastGameUpdate = $("last-game-update");
   const latest = DATA.latest_sample || {};
   const timestamp = latest.timestamp;
   const measuredAt = timestamp ? Date.parse(timestamp) : NaN;
@@ -1858,7 +1864,7 @@ function updateTrackerHealth() {
   try {
     const wasActive = localStorage.getItem(activeKey) === "true";
     if (gameUpdate && !wasActive) {
-      localStorage.setItem(detectedKey, new Date().toISOString());
+      localStorage.setItem(detectedKey, new Date(measuredAt).toISOString());
     }
     if (gameUpdate) {
       localStorage.setItem(activeKey, "true");
@@ -1874,6 +1880,15 @@ function updateTrackerHealth() {
   const readingTitle = Number.isFinite(measuredAt)
     ? `Last reading: ${new Date(measuredAt).toLocaleString("en-GB", {timeZone:activeTimeZone()})} (${activeTimeZoneLabel()})`
     : "No valid tracker reading is available.";
+  const detectedAtMs = detectedAt ? Date.parse(detectedAt) : NaN;
+  const detectedLabel = Number.isFinite(detectedAtMs)
+    ? new Date(detectedAtMs).toLocaleString("en-GB", {
+        timeZone: activeTimeZone(),
+        dateStyle: "short",
+        timeStyle: "short",
+      })
+    : "None recorded";
+  lastGameUpdate.textContent = `Last Game Update Detected: ${detectedLabel}`;
   if (elapsedMinutes > 35) {
     badge.textContent = "TRACKER DELAYED";
     badge.classList.add("delayed");
@@ -1881,9 +1896,6 @@ function updateTrackerHealth() {
   } else if (gameUpdate) {
     badge.textContent = "GAME UPDATE / MAINTENANCE";
     badge.classList.add("maintenance");
-    const detectedLabel = detectedAt
-      ? new Date(detectedAt).toLocaleString("en-GB", {timeZone:activeTimeZone()})
-      : "time unavailable";
     badge.title = `${readingTitle} • Last Game Update Detected: ${detectedLabel}`;
   } else {
     badge.textContent = "SERVERS: OPERATIONAL";
