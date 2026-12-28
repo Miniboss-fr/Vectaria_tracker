@@ -4,11 +4,6 @@
     "serverName": "guest-server-mtpgk-nlqsq",
     "echecs_consecutifs": 0
   },
-  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7555": {
-    "mode": "peaceful",
-    "serverName": "guest-server-mtpgk-ptz6k",
-    "echecs_consecutifs": 2
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7199": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-f7t55",
@@ -113,11 +108,6 @@
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-d95ck",
     "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7292": {
-    "mode": "peaceful",
-    "serverName": "guest-server-mtpgk-tg7hr",
-    "echecs_consecutifs": 2
   },
   "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7874": {
     "mode": "peaceful",
@@ -577,7 +567,7 @@
   "gs-guests-5380f386802c930a.gm.vectaria.io:7134": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-g2bmh",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7007": {
     "mode": "survival",
@@ -622,7 +612,7 @@
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7950": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-lkhxs",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7401": {
     "mode": "survival",
@@ -962,6 +952,26 @@
   "gs-guests-5b7fed62defbc869.gm.vectaria.io:7642": {
     "mode": "creative",
     "serverName": "guest-server-mtpgk-2g2t4",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7214": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-762sb",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7185": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-jjctk",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-47cb3251452418a5.gm.vectaria.io:7113": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-2vjrd",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7005": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-cj5hz",
     "echecs_consecutifs": 0
   }
 }
