@@ -222,7 +222,7 @@
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7827": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-mhmvr",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7562": {
     "mode": "peaceful",
@@ -252,7 +252,7 @@
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7222": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-c4tjz",
-    "echecs_consecutifs": 1
+    "echecs_consecutifs": 2
   },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7342": {
     "mode": "creative",
@@ -517,7 +517,7 @@
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7677": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-fvzbx",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7427": {
     "mode": "survival",
@@ -602,7 +602,7 @@
   "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7229": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-4dtk6",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7372": {
     "mode": "creative",
@@ -638,11 +638,6 @@
     "mode": "creative",
     "serverName": "guest-server-mtpgk-mxtw7",
     "echecs_consecutifs": 0
-  },
-  "gs-guests-5b0f7f1ea9e5d7ee.gm.vectaria.io:7733": {
-    "mode": "survival",
-    "serverName": "guest-server-mtpgk-bzx7g",
-    "echecs_consecutifs": 2
   },
   "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7898": {
     "mode": "creative",
@@ -757,7 +752,7 @@
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7712": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-5cxtx",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-5b0f7f1ea9e5d7ee.gm.vectaria.io:7226": {
     "mode": "peaceful",
@@ -807,7 +802,7 @@
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7545": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-txwqf",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7946": {
     "mode": "peaceful",
