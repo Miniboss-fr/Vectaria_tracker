@@ -827,11 +827,16 @@
   "gs-guests-4c9a9d77e78f73c.gm.vectaria.io:7023": {
     "mode": "survival",
     "serverName": "guest-server-mtpgk-4hhnp",
-    "echecs_consecutifs": 1
+    "echecs_consecutifs": 2
   },
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7716": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-57g2p",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7422": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-rkrk5",
     "echecs_consecutifs": 0
   }
 }
