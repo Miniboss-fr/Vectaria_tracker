@@ -7,7 +7,7 @@
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7508": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-nsmlm",
-    "echecs_consecutifs": 1
+    "echecs_consecutifs": 2
   },
   "gs-guests-b2f200c1864b63f.gm.vectaria.io:7138": {
     "mode": "peaceful",
@@ -297,6 +297,56 @@
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7616": {
     "mode": "creative",
     "serverName": "guest-server-mtpgk-b6rcm",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7547": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-bjjpd",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7434": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-hw8kj",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7878": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-qsp6j",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7864": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-jn6ll",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7325": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-hhthk",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7383": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-p7kgp",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7987": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-4sjn2",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7154": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-pj5ll",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-b2f200c1864b63f.gm.vectaria.io:7047": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-ssx2s",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7640": {
+    "mode": "creative",
+    "serverName": "guest-server-mtpgk-bwjrj",
     "echecs_consecutifs": 0
   }
 }
