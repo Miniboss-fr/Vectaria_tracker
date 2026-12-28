@@ -9,19 +9,9 @@
     "serverName": "guest-server-tllqx-ncrwf",
     "echecs_consecutifs": 0
   },
-  "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7621": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-sb9nd",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7574": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-j9rpk",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-b2f200c1864b63f.gm.vectaria.io:7606": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-58q9q",
     "echecs_consecutifs": 0
   },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7241": {
@@ -44,11 +34,6 @@
     "serverName": "guest-server-vk2rg-5vff6",
     "echecs_consecutifs": 0
   },
-  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7567": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-4mrxd",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7394": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-bvm2f",
@@ -59,39 +44,14 @@
     "serverName": "guest-server-vk2rg-pmsqv",
     "echecs_consecutifs": 0
   },
-  "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7478": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-qrgh4",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7747": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-6rrbc",
     "echecs_consecutifs": 0
   },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7344": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-cvtxs",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7101": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-snplz",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7532": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-xt52f",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7069": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-xtvg7",
-    "echecs_consecutifs": 1
-  },
-  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7200": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-xpgj7",
     "echecs_consecutifs": 0
   },
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7887": {
@@ -119,16 +79,6 @@
     "serverName": "guest-server-vk2rg-lf6lp",
     "echecs_consecutifs": 0
   },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7498": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-mw7gr",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7749": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-b8rsn",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7941": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-hwbk7",
@@ -142,11 +92,6 @@
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7128": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-npgsv",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7487": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-xvlhk",
     "echecs_consecutifs": 0
   },
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7430": {
@@ -167,16 +112,6 @@
   "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7568": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-zq7zf",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7266": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-c8nc5",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7125": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-qjvcb",
     "echecs_consecutifs": 0
   },
   "gs-guests-5b7fed62defbc869.gm.vectaria.io:7234": {
@@ -204,15 +139,10 @@
     "serverName": "guest-server-vk2rg-pxxqf",
     "echecs_consecutifs": 0
   },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7776": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-sd6s5",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7151": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-knn2z",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 1
   },
   "gs-guests-5380f386802c930a.gm.vectaria.io:7718": {
     "mode": "creative",
@@ -234,16 +164,6 @@
     "serverName": "guest-server-vk2rg-qr7fk",
     "echecs_consecutifs": 0
   },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7531": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-wvjmw",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7886": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-kqxxj",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7865": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-xn5l7",
@@ -254,34 +174,14 @@
     "serverName": "guest-server-vk2rg-p74dk",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7934": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-dqz5k",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7364": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-pvwj5",
     "echecs_consecutifs": 0
   },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7291": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-zvp2t",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7930": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-v9rkn",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7993": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-qtbhp",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7925": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-qbzbx",
     "echecs_consecutifs": 0
   },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7386": {
@@ -294,11 +194,6 @@
     "serverName": "guest-server-vk2rg-hnwt2",
     "echecs_consecutifs": 0
   },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7601": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-rnlgr",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7418": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-tm7s7",
@@ -307,11 +202,6 @@
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7372": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-s6d5w",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7710": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-dvbgm",
     "echecs_consecutifs": 0
   },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7735": {
@@ -324,11 +214,6 @@
     "serverName": "guest-server-vk2rg-tjcts",
     "echecs_consecutifs": 0
   },
-  "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7874": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-ncmfc",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7480": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-tgf8j",
@@ -337,21 +222,6 @@
   "gs-guests-12e3e308dab77e9c.gm.vectaria.io:7815": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-s6v7f",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-b2f200c1864b63f.gm.vectaria.io:7371": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-8d79p",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7435": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-tnzqd",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7607": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-npt4t",
     "echecs_consecutifs": 0
   },
   "gs-guests-5b7fed62defbc869.gm.vectaria.io:7041": {
@@ -374,19 +244,9 @@
     "serverName": "guest-server-vk2rg-7sqbs",
     "echecs_consecutifs": 0
   },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7052": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-zdvz2",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7999": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-92bqp",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7089": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-bp89t",
     "echecs_consecutifs": 0
   },
   "gs-guests-5b7fed62defbc869.gm.vectaria.io:7585": {
@@ -419,11 +279,6 @@
     "serverName": "guest-server-vk2rg-pwz82",
     "echecs_consecutifs": 0
   },
-  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7464": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-wct9g",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7222": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-trvl5",
@@ -437,41 +292,6 @@
   "gs-guests-7c887cd82a5045a8.gm.vectaria.io:7538": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-qpw7q",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7984": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-7j4gm",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7343": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-65l8t",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7382": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-lqrgl",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7229": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-stndt",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7550": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-blm4c",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7061": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-zkt2h",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7224": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-kwq5f",
     "echecs_consecutifs": 0
   },
   "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7490": {
@@ -489,19 +309,9 @@
     "serverName": "guest-server-vk2rg-smzsv",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7851": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-6tfxw",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7719": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-qp5zl",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7414": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-mg6jh",
     "echecs_consecutifs": 0
   },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7940": {
@@ -514,11 +324,6 @@
     "serverName": "guest-server-vk2rg-zczb5",
     "echecs_consecutifs": 0
   },
-  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7329": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-tt8dv",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7713": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-fbhv5",
@@ -529,44 +334,19 @@
     "serverName": "guest-server-vk2rg-v5t87",
     "echecs_consecutifs": 0
   },
-  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7862": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-v4gdp",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7300": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-dvlnm",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-5380f386802c930a.gm.vectaria.io:7890": {
     "mode": "survival",
     "serverName": "guest-server-vk2rg-5knb2",
     "echecs_consecutifs": 0
   },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7839": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-nh567",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7587": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-wqxd5",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7841": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-fwrvb",
-    "echecs_consecutifs": 0
+    "echecs_consecutifs": 2
   },
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7913": {
     "mode": "peaceful",
     "serverName": "guest-server-vk2rg-hgwgn",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7078": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-s7d7s",
     "echecs_consecutifs": 0
   },
   "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7743": {
@@ -574,49 +354,14 @@
     "serverName": "guest-server-vk2rg-f9bh5",
     "echecs_consecutifs": 0
   },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7306": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-wwpmv",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7067": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-mfm29",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7930": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-78tgj",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-b2f200c1864b63f.gm.vectaria.io:7725": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-xkm97",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7773": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-vj58v",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7320": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-nnjqg",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7648": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-g64pk",
-    "echecs_consecutifs": 0
-  },
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7627": {
     "mode": "creative",
     "serverName": "guest-server-vk2rg-z5zkd",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7194": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-s7c59",
     "echecs_consecutifs": 0
   },
   "gs-guests-62630b1dd725b3b.gm.vectaria.io:7566": {
@@ -644,59 +389,74 @@
     "serverName": "guest-server-vk2rg-ljcwt",
     "echecs_consecutifs": 0
   },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7923": {
+  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7098": {
     "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-wbzrs",
+    "serverName": "guest-server-vk2rg-rtqzs",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7371": {
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7397": {
+    "mode": "creative",
+    "serverName": "guest-server-vk2rg-2zhfq",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7094": {
+    "mode": "creative",
+    "serverName": "guest-server-vk2rg-hlrzm",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7520": {
     "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-fpvwd",
+    "serverName": "guest-server-vk2rg-667bd",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7369": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-x45jr",
+  "gs-guests-47cb3251452418a5.gm.vectaria.io:7936": {
+    "mode": "creative",
+    "serverName": "guest-server-vk2rg-smdln",
     "echecs_consecutifs": 0
   },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7539": {
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7712": {
     "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-vdttk",
+    "serverName": "guest-server-vk2rg-9tgbx",
     "echecs_consecutifs": 0
   },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7651": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-bmk8r",
+  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7515": {
+    "mode": "creative",
+    "serverName": "guest-server-vk2rg-pjplf",
     "echecs_consecutifs": 0
   },
-  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7169": {
-    "mode": "survival",
-    "serverName": "guest-server-vk2rg-p67gw",
+  "gs-guests-d11e11474f2fa19.gm.vectaria.io:7423": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-hbllz",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7514": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-nvsn9",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7613": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-g6nt2",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7513": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-6jbtb",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-52ef7a1780ffc3.gm.vectaria.io:7119": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-z5dtp",
     "echecs_consecutifs": 2
   },
-  "gs-guests-5380f386802c930a.gm.vectaria.io:7177": {
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7592": {
+    "mode": "peaceful",
+    "serverName": "guest-server-vk2rg-sllrb",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7005": {
     "mode": "creative",
-    "serverName": "guest-server-vk2rg-pjpl6",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7408": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-qkv7l",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7012": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-nsd2r",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-47cb3251452418a5.gm.vectaria.io:7251": {
-    "mode": "peaceful",
-    "serverName": "guest-server-vk2rg-txsmt",
-    "echecs_consecutifs": 0
-  },
-  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7680": {
-    "mode": "creative",
-    "serverName": "guest-server-vk2rg-tgrxz",
+    "serverName": "guest-server-vk2rg-jz65s",
     "echecs_consecutifs": 0
   }
 }
