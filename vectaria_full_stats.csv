@@ -27255,3 +27255,48 @@ timestamp_utc,type,mode_ou_tags,noeud_physique,id,nom_serveur,createur_ou_uri,jo
 2026-12-28T09:01:08.318364+00:00,official,creative,71e0b73d0a3eee1,03ac29fe-0363-4fa8-a248-87aea14c900d,guest-server-mtpgk-k2hmf,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7854,23,25,,1798448581040
 2026-12-28T09:01:08.318364+00:00,official,creative,71e0b73d0a3eee1,9733529a-ad3c-4982-bcc1-3ff646b8e9f7,guest-server-mtpgk-68lh2,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7875,23,25,,1798448581040
 2026-12-28T09:01:08.318364+00:00,official,creative,5380f386802c930a,beb054d7-4be1-4856-a319-1fef26eb7c68,guest-server-mtpgk-fcvt2,gs-guests-5380f386802c930a.gm.vectaria.io:7058,11,25,,1798448581088
+2026-12-28T09:15:42.904124+00:00,custom,Classic,CUSTOM,VZCJ888D,Desolation,Rabbit,44,100,6769085,
+2026-12-28T09:15:42.904124+00:00,custom,"Classic,PVP",CUSTOM,X9MUMH9H,Fight For Life,$_KRATOS#$,15,150,7130818,
+2026-12-28T09:15:42.904124+00:00,custom,"PVP,Classic,Creative",CUSTOM,WPK0XHRE,CMG | FUN,PIllagerJ88,18,150,6702581,
+2026-12-28T09:15:42.904124+00:00,custom,"Classic,PVE,PVP",CUSTOM,QQUIKXMA,PL | Peaceful,Katherine_fr,11,100,6605539,
+2026-12-28T09:15:42.904124+00:00,custom,"Classic,PVE",CUSTOM,TWM047LD,Vecta Vegas,Mikayil$_fr_$,19,100,6823637,
+2026-12-28T09:15:42.904124+00:00,custom,"PVP,Classic,PVE,Creative",CUSTOM,W71CJ332,WASTELAND | W,_Sasha_,16,100,4719940,
+2026-12-28T09:15:42.904124+00:00,custom,"Classic,PVP",CUSTOM,VHZHQ0CT,2b2v season 2,4E_STUDIOS,9,50,3429117,
+2026-12-28T09:15:42.904124+00:00,custom,Creative,CUSTOM,V7JZEQZT,Apocalypse,Aurelevie_,8,100,6667321,
+2026-12-28T09:15:42.904124+00:00,custom,"PVE,PVP",CUSTOM,GV747KYI,Coalescence,Anami#820,14,150,5404035,
+2026-12-28T09:15:42.904124+00:00,custom,"PVP,Creative,PVE",CUSTOM,2JG3E4HN,TownPalooza,Hunter_Fr,18,150,7281361,
+2026-12-28T09:15:42.904124+00:00,custom,"Official,Creative,Classic",CUSTOM,VNUJUYRB,PL | Creative,Katherine_fr,53,150,8303409,
+2026-12-28T09:15:42.904124+00:00,custom,"PVE,PVP,Classic",CUSTOM,OF5WQ00F,PlayGround,InterMiami,16,150,7258022,
+2026-12-28T09:15:42.904124+00:00,official,peaceful,5380f386802c930a,78aa863f-635b-4ca7-987e-9235a5e68d5e,guest-server-vk2rg-pwz82,gs-guests-5380f386802c930a.gm.vectaria.io:7543,0,25,,1798449405173
+2026-12-28T09:15:42.904124+00:00,official,peaceful,b2f200c1864b63f,5b727a0c-6a79-4ca9-866a-946394ecf5d3,guest-server-mtpgk-6g9gp,gs-guests-b2f200c1864b63f.gm.vectaria.io:7138,9,25,,1798449415860
+2026-12-28T09:15:42.904124+00:00,official,peaceful,b2f200c1864b63f,964ed496-9a15-4bf8-b516-2c053be1a1cc,guest-server-mtpgk-lpbjp,gs-guests-b2f200c1864b63f.gm.vectaria.io:7283,25,25,,1798449415868
+2026-12-28T09:15:42.904124+00:00,official,peaceful,b2f200c1864b63f,effab933-c003-4f6d-bf54-0d8219ff882d,guest-server-mtpgk-nlqsq,gs-guests-b2f200c1864b63f.gm.vectaria.io:7600,23,25,,1798449415883
+2026-12-28T09:15:42.904124+00:00,official,peaceful,3d3f722956cbf7ef,45869b11-dc3b-48cd-ae6c-d582c85762e7,guest-server-mtpgk-f7t55,gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7199,22,25,,1798449415893
+2026-12-28T09:15:42.904124+00:00,official,peaceful,7c887cd82a5045a8,7796a568-e5be-4993-b78b-784e120c6803,guest-server-mtpgk-ptz6k,gs-guests-7c887cd82a5045a8.gm.vectaria.io:7555,24,25,,1798449415894
+2026-12-28T09:15:42.904124+00:00,official,peaceful,71e0b73d0a3eee1,22c8474d-96d8-415f-b8b5-376a502a0627,guest-server-mtpgk-242l4,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7701,23,25,,1798449415893
+2026-12-28T09:15:42.904124+00:00,official,survival,b2f200c1864b63f,de3dbe18-3b94-4166-905a-eef5f3ee846a,guest-server-mtpgk-wqhx2,gs-guests-b2f200c1864b63f.gm.vectaria.io:7570,24,25,,1798449415934
+2026-12-28T09:15:42.904124+00:00,official,survival,b2f200c1864b63f,edf428c9-3f83-4b44-9b4b-00ad0e804f55,guest-server-mtpgk-l7747,gs-guests-b2f200c1864b63f.gm.vectaria.io:7330,24,25,,1798449415933
+2026-12-28T09:15:42.904124+00:00,official,survival,71e0b73d0a3eee1,829c42f0-7ff1-4e2a-a9a5-4e2991fdbd23,guest-server-mtpgk-k86lg,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7571,23,25,,1798449415964
+2026-12-28T09:15:42.904124+00:00,official,survival,12e3e308dab77e9c,29b3d79b-f637-4805-aac5-3599cea88156,guest-server-mtpgk-7vw5m,gs-guests-12e3e308dab77e9c.gm.vectaria.io:7329,3,25,,1798449415971
+2026-12-28T09:15:42.904124+00:00,official,survival,71e0b73d0a3eee1,d0995e86-cf78-4fce-a0a4-4f834d3253f8,guest-server-mtpgk-9dhvx,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7276,22,25,,1798449415969
+2026-12-28T09:15:42.904124+00:00,official,survival,b2f200c1864b63f,119eb97c-e148-442e-b35f-d383f8822fe7,guest-server-mtpgk-4kv6x,gs-guests-b2f200c1864b63f.gm.vectaria.io:7387,1,25,,1798449415973
+2026-12-28T09:15:42.904124+00:00,official,creative,7c887cd82a5045a8,aa406b9d-215a-4daf-8af7-aa43206d3de0,guest-server-mtpgk-nv9hz,gs-guests-7c887cd82a5045a8.gm.vectaria.io:7053,1,25,,1798449416294
+2026-12-28T09:15:42.904124+00:00,official,creative,71e0b73d0a3eee1,e61d7afa-808f-43ff-b25a-d7271527bfb8,guest-server-mtpgk-86cms,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7065,25,25,,1798449416292
+2026-12-28T09:15:42.904124+00:00,official,creative,b2f200c1864b63f,a2bf7cfc-4adc-4a9c-897d-469aab64c4e7,guest-server-mtpgk-4kfwb,gs-guests-b2f200c1864b63f.gm.vectaria.io:7703,24,25,,1798449416325
+2026-12-28T09:15:42.904124+00:00,official,creative,71e0b73d0a3eee1,9733529a-ad3c-4982-bcc1-3ff646b8e9f7,guest-server-mtpgk-68lh2,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7875,24,25,,1798449416323
+2026-12-28T09:15:42.904124+00:00,official,creative,5380f386802c930a,beb054d7-4be1-4856-a319-1fef26eb7c68,guest-server-mtpgk-fcvt2,gs-guests-5380f386802c930a.gm.vectaria.io:7058,24,25,,1798449416336
+2026-12-28T09:15:42.904124+00:00,official,creative,71e0b73d0a3eee1,03ac29fe-0363-4fa8-a248-87aea14c900d,guest-server-mtpgk-k2hmf,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7854,24,25,,1798449416328
+2026-12-28T09:15:42.904124+00:00,official,peaceful,12e3e308dab77e9c,e57b59a3-6ce3-42ed-b182-afd21ceb3384,guest-server-mtpgk-xmpzn,gs-guests-12e3e308dab77e9c.gm.vectaria.io:7019,23,25,,1798449416368
+2026-12-28T09:15:42.904124+00:00,official,peaceful,52ef7a1780ffc3,3525f230-44db-4f6b-9d79-c36107554cb5,guest-server-mtpgk-hssrb,gs-guests-52ef7a1780ffc3.gm.vectaria.io:7159,24,25,,1798449416374
+2026-12-28T09:15:42.904124+00:00,official,peaceful,7c887cd82a5045a8,ef66997e-6f46-4f30-b72a-8ec3767e8fb2,guest-server-mtpgk-gsg5b,gs-guests-7c887cd82a5045a8.gm.vectaria.io:7699,25,25,,1798449416380
+2026-12-28T09:15:42.904124+00:00,official,peaceful,62630b1dd725b3b,308318f4-5cd9-4f76-8040-8b1be3a87733,guest-server-mtpgk-8tf98,gs-guests-62630b1dd725b3b.gm.vectaria.io:7937,23,25,,1798449416414
+2026-12-28T09:15:42.904124+00:00,official,peaceful,12e3e308dab77e9c,ff1ee379-aa1a-478a-b98a-8059c0a7584f,guest-server-mtpgk-v5lvh,gs-guests-12e3e308dab77e9c.gm.vectaria.io:7477,23,25,,1798449416417
+2026-12-28T09:15:42.904124+00:00,official,peaceful,62630b1dd725b3b,50c8462f-4619-4f49-b9b3-03de1c0f3716,guest-server-mtpgk-ln8ps,gs-guests-62630b1dd725b3b.gm.vectaria.io:7544,24,25,,1798449416421
+2026-12-28T09:15:42.904124+00:00,official,survival,5380f386802c930a,bc8b127c-cd28-4f5f-85eb-6fd6f560fe23,guest-server-mtpgk-75b5b,gs-guests-5380f386802c930a.gm.vectaria.io:7468,25,25,,1798449416427
+2026-12-28T09:15:42.904124+00:00,official,survival,47cb3251452418a5,2c9535d4-a8de-4919-96f0-98ef439cbc0f,guest-server-mtpgk-nws8p,gs-guests-47cb3251452418a5.gm.vectaria.io:7683,24,25,,1798449416724
+2026-12-28T09:15:42.904124+00:00,official,creative,7c887cd82a5045a8,80a20b2f-2a7a-4fb8-b478-76b4f763e29c,guest-server-mtpgk-t75q7,gs-guests-7c887cd82a5045a8.gm.vectaria.io:7849,6,25,,1798449416740
+2026-12-28T09:15:42.904124+00:00,official,creative,52ef7a1780ffc3,04ed7869-1db0-4779-859a-3504ab9e135e,guest-server-mtpgk-pmfzg,gs-guests-52ef7a1780ffc3.gm.vectaria.io:7782,9,25,,1798449416751
+2026-12-28T09:15:42.904124+00:00,official,creative,5b7fed62defbc869,5a6744c0-8e59-46eb-a420-0d6d30167eee,guest-server-mtpgk-c7b6t,gs-guests-5b7fed62defbc869.gm.vectaria.io:7645,6,25,,1798449416767
+2026-12-28T09:15:42.904124+00:00,official,creative,b2f200c1864b63f,dc38fa97-833a-4aba-ad36-3a8b083d4fed,guest-server-mtpgk-gkvnq,gs-guests-b2f200c1864b63f.gm.vectaria.io:7481,24,25,,1798449416781
+2026-12-28T09:15:42.904124+00:00,official,creative,71e0b73d0a3eee1,6e8d083c-e54b-4ba0-8f1f-50f557c7821c,guest-server-mtpgk-s9986,gs-guests-71e0b73d0a3eee1.gm.vectaria.io:7655,23,25,,1798449416779
+2026-12-28T09:15:42.904124+00:00,official,creative,12e3e308dab77e9c,08d25ef8-5be4-4f7c-ad3b-b9224b0c7bfa,guest-server-mtpgk-86v8r,gs-guests-12e3e308dab77e9c.gm.vectaria.io:7632,22,25,,1798449416813
