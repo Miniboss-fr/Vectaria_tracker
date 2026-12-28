@@ -28,6 +28,46 @@ def read_csv(filename, required_columns):
         return list(reader)
 
 
+def load_custom_history():
+    path = WORKSPACE / "custom_history.json"
+    if not path.is_file():
+        return {"timestamps": [], "servers": {}}
+    try:
+        with path.open("r", encoding="utf-8") as file:
+            history = json.load(file)
+    except (OSError, json.JSONDecodeError) as error:
+        raise ValueError(f"Historique des serveurs custom invalide : {path}") from error
+    timestamps = history.get("timestamps") if isinstance(history, dict) else None
+    servers = history.get("servers") if isinstance(history, dict) else None
+    if (
+        not isinstance(timestamps, list)
+        or not isinstance(servers, dict)
+        or any(not isinstance(timestamp, str) for timestamp in timestamps)
+    ):
+        raise ValueError(f"Structure incorrecte dans l'historique custom : {path}")
+    for name, server in servers.items():
+        if (
+            not isinstance(name, str)
+            or not isinstance(server, dict)
+            or not isinstance(server.get("players"), list)
+            or len(server["players"]) != len(timestamps)
+            or (
+                server.get("capacity") is not None
+                and (
+                    not isinstance(server["capacity"], (int, float))
+                    or isinstance(server["capacity"], bool)
+                )
+            )
+            or any(
+                value is not None
+                and (not isinstance(value, (int, float)) or isinstance(value, bool))
+                for value in server["players"]
+            )
+        ):
+            raise ValueError(f"Série de joueurs incorrecte dans l'historique custom : {name}")
+    return history
+
+
 def as_number(row, field):
     value = row.get(field)
     if value in (None, ""):
@@ -163,6 +203,19 @@ def build_store_insights(skins, daily_rows, now=None):
         "priced_catalog_count": priced_catalog_count,
         "top_creator_month": creator_names.get(top_creator_id) if top_creator_id else None,
         "top_creator_month_skins": month_creators.get(top_creator_id) if top_creator_id else None,
+        "top_creators_30d": [
+            {
+                "name": creator_names.get(creator_id, "Unknown creator"),
+                "skins": count,
+            }
+            for creator_id, count in sorted(
+                recent_creator_skin_counts.items(),
+                key=lambda item: (
+                    -item[1],
+                    creator_names.get(item[0], "").casefold(),
+                ),
+            )[:10]
+        ],
         "recent_skin_count": len(recent_skins) if skins else None,
     }
 
@@ -277,6 +330,13 @@ def build_dashboard_data():
         samples.append(sample)
 
     samples.sort(key=lambda sample: sample["timestamp"])
+    if samples:
+        latest_timestamp = datetime.fromisoformat(samples[-1]["timestamp"])
+        cutoff_30d = latest_timestamp - timedelta(days=30)
+        samples = [
+            sample for sample in samples
+            if datetime.fromisoformat(sample["timestamp"]) >= cutoff_30d
+        ]
     instance_values = [
         sample["instances_officielles"] for sample in samples
         if sample["instances_officielles"] is not None
@@ -295,8 +355,13 @@ def build_dashboard_data():
     for sample in samples[3:]:
         sample["warmup_excluded"] = False
 
+    visible_snapshot_keys = {
+        sample["snapshot_key"] for sample in samples if sample["snapshot_key"]
+    }
     snapshot_leaders = {}
     for timestamp_key, server_rows in servers_by_timestamp.items():
+        if timestamp_key not in visible_snapshot_keys:
+            continue
         leader = max(
             server_rows,
             key=lambda server: (server["players"], server["name"].lower()),
@@ -369,17 +434,26 @@ def build_dashboard_data():
         if players is None:
             continue
         custom_servers.append({
+            "id": row.get("id") or "",
             "name": row.get("nom_serveur") or row.get("id") or "Unknown server",
             "players": players,
+            "capacity": as_number(row, "capacite"),
+            "creator": row.get("createur_ou_uri") or "N/A",
+            "mode_or_tags": row.get("mode_ou_tags") or "N/A",
+            "views": as_number(row, "vues_cumulees"),
         })
     total_custom_players = sum(server["players"] for server in custom_servers)
     custom_servers.sort(key=lambda server: (-server["players"], server["name"].lower()))
     top3 = custom_servers[:3]
     top3_players = sum(server["players"] for server in top3)
-    for server in top3:
+    for server in custom_servers:
         server["share_pct"] = (
             round(server["players"] / total_custom_players * 100, 1)
             if total_custom_players > 0 else None
+        )
+        server["fill_pct"] = (
+            server["players"] / server["capacity"] * 100
+            if server["capacity"] and server["capacity"] > 0 else None
         )
     concentration_pct = (
         round(top3_players / total_custom_players * 100, 1)
@@ -396,6 +470,41 @@ def build_dashboard_data():
             "skins_3d": as_number(row, "skins_3d_glb"),
         })
 
+    latest_skins = sorted(
+        store_skins,
+        key=lambda skin: parse_skin_created_at(skin)
+        or datetime.min.replace(tzinfo=timezone.utc),
+        reverse=True,
+    )[:60]
+    skin_explorer = []
+    for skin in latest_skins:
+        creator = skin.get("creator")
+        if not isinstance(creator, dict):
+            creator = {}
+        model_url = skin.get("modelUrl")
+        is_3d = (
+            isinstance(model_url, str)
+            and urlparse(model_url).path.lower().endswith(".glb")
+        )
+        skin_type = str(skin.get("type") or "").lower()
+        created_at = parse_skin_created_at(skin)
+        price = skin.get("price")
+        skin_explorer.append({
+            "name": str(skin.get("name") or "Untitled skin"),
+            "creator": str(creator.get("nickname") or "Unknown creator"),
+            "preview_url": skin.get("previewUrl") if isinstance(skin.get("previewUrl"), str) else "",
+            "created_at": created_at.isoformat() if created_at else "",
+            "type": skin_type,
+            "is_3d": is_3d,
+            "is_2d_body": skin_type == "body" and not is_3d,
+            "price": (
+                float(price)
+                if isinstance(price, (int, float)) and not isinstance(price, bool)
+                else None
+            ),
+        })
+
+    custom_history = load_custom_history()
     dates = sorted({sample["date"] for sample in samples})
     return {
         "generated_at": datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC"),
@@ -411,10 +520,13 @@ def build_dashboard_data():
         "server_leader_24h": server_leader_24h,
         "custom_players": total_custom_players,
         "top3_custom": top3,
+        "custom_servers": custom_servers,
+        "custom_history": custom_history,
         "top3_custom_share_pct": concentration_pct,
         "store": store_history,
         "latest_store": store_history[-1] if store_history else {},
         "store_insights": store_insights,
+        "skin_explorer": skin_explorer,
     }
 
 
@@ -658,6 +770,104 @@ HTML_TEMPLATE = r"""<!doctype html>
     .secret-actions { display: flex; justify-content: flex-end; gap: 8px; }
     .secret-actions button { padding: 7px 11px; border: 2px solid #76551e; border-radius: 4px; color: #3b2313; background: #e5b93b; box-shadow: 0 2px 0 #4a2e19; font: inherit; cursor: pointer; }
     .secret-actions button[type="submit"] { border-color: #286423; color: #fff9df; background: #46a832; }
+    .timezone-control { display: flex; align-items: center; gap: 7px; padding: 3px 8px; border: 2px solid #76551e; border-radius: 6px; color: #3b2313; background: #e5b93b; box-shadow: 0 3px 0 #4a2e19, inset 0 1px 0 #fff8df; white-space: nowrap; }
+    .timezone-control label { color: #3b2313; font-size: 9px; font-weight: 800; }
+    .timezone-control select { padding: 4px 1px; font-size: 10px; }
+    .tracker-health.maintenance { color: #3b2313; border-color: #76551e; background: #e5b93b; }
+    .tracker-health.operational { color: #fff9df; border-color: #286423; background: #46a832; }
+    .tracker-health.delayed { color: #fffaf0; border-color: #914510; background: #dd6b20; }
+    .interactive-card, .top3-block { cursor: pointer; transition: transform .12s ease, box-shadow .12s ease, filter .12s ease; }
+    .interactive-card:hover, .top3-block:hover { transform: translateY(-2px); filter: brightness(.985); }
+    .interactive-card:focus-visible, .top3-block:focus-visible { outline: 3px solid #d4a64a; outline-offset: 2px; }
+    #workshop-open::after { content: "Click to browse skins ↗"; position: absolute; right: 9px; bottom: 3px; padding-left: 4px; color: #7a5438; background: #f7efe1; font-size: 7px; font-weight: 700; }
+    .top3-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; }
+    .top3-header h3 { grid-column: 1; grid-row: 1; }
+    .top3-header .concentration { grid-column: 2; grid-row: 1; }
+    .click-hint { grid-column: 2; grid-row: 2; color: #7a5438; font-size: 8px; font-weight: 700; text-align: right; }
+    .top3-block:hover .click-hint, #store-open:hover::after { color: #6b46c1; }
+    .store-insights { position: relative; cursor: pointer; }
+    .store-insights::after { content: "Click to browse skins ↗"; position: absolute; top: -8px; right: 5px; padding: 0 4px; color: #7a5438; background: #f7efe1; font-size: 7px; font-weight: 700; }
+    .paper-modal {
+      width: min(1320px, 96vw);
+      max-width: 96vw;
+      height: min(88dvh, 900px);
+      max-height: 92dvh;
+      padding: 0;
+      overflow: hidden;
+      border: 3px solid #c59b63;
+      border-radius: 8px;
+      color: #3b2313;
+      background: #f7efe1;
+      box-shadow: 0 7px 0 #4a2e19, 0 24px 80px #24150c99;
+    }
+    .paper-modal[open] { animation: parchment-open .2s ease-out both; }
+    .paper-modal::backdrop { background: rgba(36, 21, 12, .62); backdrop-filter: blur(4px); }
+    @keyframes parchment-open { from { opacity: 0; transform: translateY(14px) scale(.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    .modal-shell { display: grid; grid-template-rows: auto auto minmax(0, 1fr); gap: 10px; height: 100%; min-height: 0; padding: 15px; }
+    .servers-modal .modal-shell { grid-template-rows: auto auto auto minmax(0, 1fr); }
+    .modal-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; padding: 0 0 10px; border-bottom: 2px solid #c59b63; }
+    .modal-header h2 { font-size: 20px; }
+    .modal-header p { margin: 3px 0 0; color: #7a5438; font-size: 11px; }
+    .modal-close { flex: 0 0 auto; display: grid; place-items: center; width: 32px; height: 32px; padding: 0; border: 2px solid #71241d; border-radius: 5px; color: #fff8ef; background: #c63a2d; box-shadow: 0 3px 0 #70251e; font-size: 17px; font-weight: 900; cursor: pointer; }
+    .modal-close:hover { background: #a92c23; transform: translateY(-1px); }
+    .modal-toolbar, .skin-toolbar { display: flex; align-items: center; gap: 10px; }
+    .modal-toolbar input, .skin-toolbar input { min-width: 180px; flex: 1; padding: 8px 10px; border: 1px solid #b18a56; border-radius: 4px; color: #3b2313; background: #fffaf0; font: inherit; }
+    .modal-count { color: #7a5438; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .modal-table-wrap { min-height: 0; overflow: auto; border: 1px solid #c59b63; border-radius: 4px; background: #fffaf0; }
+    .data-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 11px; }
+    .data-table th { position: sticky; top: 0; z-index: 1; padding: 0; border-bottom: 2px solid #c59b63; background: #efe1c9; text-align: left; }
+    .data-table th button { width: 100%; padding: 9px 8px; border: 0; color: #3b2313; background: transparent; font: inherit; font-weight: 800; text-align: left; white-space: nowrap; cursor: pointer; }
+    .data-table th button:hover { color: #6b46c1; background: #e8d8bd; }
+    .data-table td { padding: 7px 8px; border-bottom: 1px solid #e6d6bd; color: #4a3321; vertical-align: middle; }
+    .data-table tbody tr:nth-child(even) { background: #f4ead9; }
+    .data-table tbody tr:hover { background: #eee0c8; }
+    .server-progress { display: grid; grid-template-columns: minmax(74px, 1fr) auto; align-items: center; gap: 6px; min-width: 145px; }
+    .server-select-cell { width: 42px; text-align: center !important; }
+    .server-select-cell input { width: 14px; height: 14px; accent-color: #6b46c1; cursor: pointer; }
+    .server-sparkline { display: block; width: 88px; height: 25px; overflow: visible; }
+    .server-sparkline path { fill: none; stroke: #2f855a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .server-comparison { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 7px; min-height: 0; padding: 8px 10px; border: 1px solid #c59b63; border-radius: 5px; background: #efe1c9; }
+    .server-comparison-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .server-comparison-header h3 { margin: 0; color: #3b2313; font-size: 12px; }
+    .server-compare-controls { display: flex; align-items: center; gap: 5px; }
+    .server-compare-toggle { padding: 4px 7px; border: 1px solid #b18a56; border-radius: 4px; color: #4a3321; background: #f7efe1; font: inherit; font-size: 9px; font-weight: 800; cursor: pointer; }
+    .server-compare-toggle.active { color: #fff8ef; border-color: #5b3778; background: #6b46c1; }
+    .server-selection-count { color: #7a5438; font-size: 9px; font-weight: 700; white-space: nowrap; }
+    .server-comparison-body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(180px, .34fr); gap: 10px; min-height: 0; }
+    .server-chart-frame { position: relative; min-width: 0; min-height: 120px; }
+    .server-selection-stats { display: grid; align-content: start; gap: 4px; min-width: 0; max-height: 150px; overflow: auto; }
+    .server-selection-stat { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 8px; padding: 4px 6px; border-bottom: 1px solid #d8c29e; font-size: 9px; }
+    .server-selection-stat strong { overflow: hidden; color: #3b2313; text-overflow: ellipsis; white-space: nowrap; }
+    .server-selection-stat span { color: #7a5438; text-align: right; white-space: nowrap; }
+    .server-selection-stat small { grid-column: 1 / -1; color: #7a5438; }
+    .progress-track { height: 7px; overflow: hidden; border: 1px solid #b18a56; border-radius: 5px; background: #eadcc4; }
+    .progress-fill { height: 100%; background: #46a832; }
+    .progress-value { color: #7a5438; font-size: 9px; white-space: nowrap; }
+    .skin-toolbar { flex-wrap: wrap; }
+    .skin-toolbar input { flex-basis: 210px; }
+    .skin-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+    .skin-filter { padding: 6px 9px; border: 1px solid #b18a56; border-radius: 4px; color: #4a3321; background: #efe1c9; font: inherit; font-size: 10px; font-weight: 700; cursor: pointer; }
+    .skin-filter:hover, .skin-filter.active { color: #fff8ef; border-color: #5b3778; background: #6b46c1; }
+    .skin-explorer-layout { display: grid; grid-template-columns: minmax(0, 7fr) minmax(220px, 3fr); gap: 12px; min-height: 0; }
+    .skin-grid-panel { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 6px; min-width: 0; min-height: 0; }
+    .skin-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); align-content: start; gap: 9px; min-height: 0; padding: 2px 4px 8px 2px; overflow: auto; }
+    .skin-card { min-width: 0; overflow: hidden; border: 1px solid #c59b63; border-radius: 5px; background: #fffaf0; box-shadow: 0 2px 0 #d5bd98; }
+    .skin-preview { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; background: #e8dcc8; }
+    .skin-preview-placeholder { display: grid; width: 100%; aspect-ratio: 1 / 1; place-items: center; padding: 8px; color: #7a5438; background: #e8dcc8; font-size: 9px; text-align: center; }
+    .skin-card-body { display: grid; gap: 3px; padding: 6px; }
+    .skin-name { overflow: hidden; color: #3b2313; font-size: 10px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .skin-creator { overflow: hidden; color: #7a5438; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+    .skin-card-meta { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+    .skin-type, .skin-price { color: #4a3321; font-size: 8px; font-weight: 800; }
+    .skin-type { padding: 2px 5px; border: 1px solid #bca27b; border-radius: 3px; background: #efe1c9; }
+    .skin-price { color: #7a5438; white-space: nowrap; }
+    .creator-rank-panel { min-width: 0; min-height: 0; overflow: auto; padding: 10px; border: 1px solid #c59b63; border-radius: 5px; background: #efe1c9; }
+    .creator-rank-panel h3 { margin: 0 0 8px; color: #3b2313; font-size: 13px; }
+    .creator-rank-list { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
+    .creator-rank-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 5px 6px; border-bottom: 1px solid #d8c29e; font-size: 10px; }
+    .creator-rank-number { color: #6b46c1; font-weight: 900; }
+    .creator-rank-name { overflow: hidden; color: #3b2313; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .creator-rank-count { color: #7a5438; font-variant-numeric: tabular-nums; white-space: nowrap; }
     #chart-warning { display: none; position: absolute; inset: 0; place-items: center; padding: 16px; color: #3b2313; background: #f7efe1eF; text-align: center; }
     .empty { color: var(--muted); font-size: 11px; text-align: center; padding: 10px; }
     @media (max-width: 1050px), (max-height: 650px) {
@@ -681,6 +891,15 @@ HTML_TEMPLATE = r"""<!doctype html>
       .sim-results { border-left: 0; border-top: 1px solid var(--line); padding: 10px 0 0; }
       .slider-row { grid-template-columns: 120px minmax(50px, 1fr) 62px; }
       .note { text-align: center; padding: 0 0 8px; line-height: 1.35; }
+      .paper-modal { width: 96vw; height: 92dvh; max-height: 92dvh; }
+      .modal-shell { padding: 10px; }
+      .skin-explorer-layout { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; }
+      .skin-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .creator-rank-panel { max-height: 190px; }
+      .data-table { min-width: 940px; }
+      .server-comparison { min-height: 205px; }
+      .server-comparison-body { grid-template-columns: minmax(0, 1fr) minmax(130px, .45fr); }
+      .skin-filters { width: 100%; }
     }
     @media (max-width: 430px) {
       .live-badge { font-size: 9px; padding: 6px 8px; }
@@ -688,6 +907,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       .kpi-value { font-size: 20px; }
       .sim-results { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .result-card { min-height: 70px; }
+      .skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -706,6 +926,14 @@ HTML_TEMPLATE = r"""<!doctype html>
         <option value="all">All time</option>
         <option value="24h">24 hours</option>
         <option value="7d">7 days</option>
+      </select>
+    </div>
+    <div class="timezone-control">
+      <label for="timezone-select">TIME ZONE</label>
+      <select id="timezone-select" aria-label="Chart time zone">
+        <option value="Europe/Paris">Paris (CET)</option>
+        <option value="UTC">UTC</option>
+        <option value="America/New_York">US East (EST)</option>
       </select>
     </div>
   </header>
@@ -729,7 +957,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       <div class="kpi-value" id="kpi-fill">N/A</div>
       <div class="kpi-sub" id="kpi-fill-sub">N/A active nodes • Capacity: N/A</div>
     </article>
-    <article class="kpi kpi-green">
+    <article class="kpi kpi-green interactive-card" id="workshop-open" role="button" tabindex="0" aria-label="Browse UGC skins">
       <div class="kpi-label">UGC Skin Workshop</div>
       <svg class="sparkline" id="spark-workshop" viewBox="0 0 100 40" aria-hidden="true"></svg>
       <div class="kpi-value" id="kpi-workshop">N/A</div>
@@ -762,10 +990,11 @@ HTML_TEMPLATE = r"""<!doctype html>
         </div>
       </div>
       <div class="hourly-wrap"><canvas id="hourly-chart" aria-label="Average players by hour: official vs custom"></canvas></div>
-      <div>
+      <div class="top3-block" id="top3-open" role="button" tabindex="0" aria-label="Browse all custom servers">
         <div class="top3-header">
           <h3>Top Custom Servers</h3>
           <span class="concentration" id="concentration-badge">Top 3 share: N/A</span>
+          <span class="click-hint">Click for all servers ↗</span>
         </div>
         <ol class="top3-list" id="top3-list"></ol>
       </div>
@@ -776,7 +1005,7 @@ HTML_TEMPLATE = r"""<!doctype html>
         <span></span>
         <span class="server-leader-meta" id="server-leader-meta">Mode/tags: N/A • Peak: N/A • Fill: N/A</span>
       </div>
-      <div class="store-insights" aria-label="UGC skin store insights">
+      <div class="store-insights interactive-card" id="store-open" role="button" tabindex="0" aria-label="Browse UGC skins">
         <div class="store-metric">
           <span class="store-metric-label">Active creators (30d) / all-time • 3+ skins</span>
           <span class="store-metric-value" id="store-creators">N/A</span>
@@ -863,6 +1092,84 @@ HTML_TEMPLATE = r"""<!doctype html>
     </div>
   </form>
 </dialog>
+<dialog class="paper-modal servers-modal" id="servers-modal" aria-labelledby="servers-modal-title">
+  <div class="modal-shell">
+    <header class="modal-header">
+      <div>
+        <h2 id="servers-modal-title">All Custom Servers</h2>
+        <p>Latest custom server snapshot</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close dialog">✕</button>
+    </header>
+    <div class="modal-toolbar">
+      <input id="server-search" type="search" placeholder="Search server, creator or tags…" aria-label="Search servers">
+      <span class="modal-count" id="server-count"></span>
+    </div>
+    <section class="server-comparison" aria-label="Custom server 7-day comparison">
+      <div class="server-comparison-header">
+        <h3>7-Day Custom Server Comparison</h3>
+        <div class="server-compare-controls">
+          <button type="button" class="server-compare-toggle active" data-server-metric="players">Players Count</button>
+          <button type="button" class="server-compare-toggle" data-server-metric="fill">Fill Rate %</button>
+          <span class="server-selection-count" id="server-selection-count">0 / 5 selected</span>
+        </div>
+      </div>
+      <div class="server-comparison-body">
+        <div class="server-chart-frame"><canvas id="custom-compare-chart" aria-label="Selected server history chart"></canvas></div>
+        <div class="server-selection-stats" id="server-selection-stats"></div>
+      </div>
+    </section>
+    <div class="modal-table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th class="server-select-cell">Compare</th>
+            <th><button type="button" data-server-sort="rank">Rank</button></th>
+            <th><button type="button" data-server-sort="name">Server name</button></th>
+            <th><button type="button" data-server-sort="creator">Creator</button></th>
+            <th><button type="button" data-server-sort="mode_or_tags">Tags / mode</button></th>
+            <th><button type="button" data-server-sort="players">Players / capacity</button></th>
+            <th><button type="button" data-server-sort="share_pct">Custom traffic</button></th>
+            <th>7d Trend</th>
+            <th><button type="button" data-server-sort="views">Cumulative views</button></th>
+          </tr>
+        </thead>
+        <tbody id="servers-table-body"></tbody>
+      </table>
+    </div>
+  </div>
+</dialog>
+<dialog class="paper-modal skins-modal" id="skins-modal" aria-labelledby="skins-modal-title">
+  <div class="modal-shell">
+    <header class="modal-header">
+      <div>
+        <h2 id="skins-modal-title">UGC Skin Workshop Explorer</h2>
+        <p>Latest 60 skins from the store cache</p>
+      </div>
+      <button class="modal-close" type="button" aria-label="Close dialog">✕</button>
+    </header>
+    <div class="skin-toolbar">
+      <input id="skin-search" type="search" placeholder="Search by skin or creator…" aria-label="Search skins">
+      <div class="skin-filters" role="group" aria-label="Filter skins">
+        <button type="button" class="skin-filter active" data-skin-filter="all">All</button>
+        <button type="button" class="skin-filter" data-skin-filter="3d">3D (.glb)</button>
+        <button type="button" class="skin-filter" data-skin-filter="body">2D Body</button>
+        <button type="button" class="skin-filter" data-skin-filter="free">Free (0)</button>
+        <button type="button" class="skin-filter" data-skin-filter="prestige">Prestige (&gt;50)</button>
+      </div>
+    </div>
+    <div class="skin-explorer-layout">
+      <section class="skin-grid-panel" aria-label="Recent skins">
+        <div class="modal-count" id="skin-count"></div>
+        <div class="skin-grid" id="skin-grid"></div>
+      </section>
+      <aside class="creator-rank-panel">
+        <h3>Top 10 creators · 30 days</h3>
+        <ol class="creator-rank-list" id="creator-rank-list"></ol>
+      </aside>
+    </div>
+  </div>
+</dialog>
 
 <script>
 const DATA = __DATA__;
@@ -882,15 +1189,27 @@ const compactRange = (low, high) => {
 };
 const setText = (id, value) => { $(id).textContent = value; };
 const sum = values => values.reduce((total, value) => total + value, 0);
-const parisDateTimeFormatter = new Intl.DateTimeFormat("en-GB", {
-  timeZone:"Europe/Paris",
-  year:"numeric", month:"2-digit", day:"2-digit",
-  hour:"2-digit", minute:"2-digit", second:"2-digit",
-  hourCycle:"h23"
-});
-function parisDateTime(sample) {
+const zoneFormatters = new Map();
+function activeTimeZone() {
+  return $("timezone-select").value;
+}
+function activeTimeZoneLabel() {
+  return $("timezone-select").selectedOptions[0].textContent;
+}
+function zonedDateTime(sample) {
+  const timeZone = activeTimeZone();
+  let formatter = zoneFormatters.get(timeZone);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat("en-GB", {
+      timeZone,
+      year:"numeric", month:"2-digit", day:"2-digit",
+      hour:"2-digit", minute:"2-digit", second:"2-digit",
+      hourCycle:"h23"
+    });
+    zoneFormatters.set(timeZone, formatter);
+  }
   const parts = Object.fromEntries(
-    parisDateTimeFormatter.formatToParts(new Date(sample.timestamp))
+    formatter.formatToParts(new Date(sample.timestamp))
       .filter(part => part.type !== "literal")
       .map(part => [part.type, part.value])
   );
@@ -960,8 +1279,8 @@ function calculateMetrics(range) {
   const weekdays = [];
   const weekends = [];
   for (const sample of playerSamples) {
-    const parisDate = parisDateTime(sample).date;
-    const day = new Date(`${parisDate}T12:00:00Z`).getUTCDay();
+    const localDate = zonedDateTime(sample).date;
+    const day = new Date(`${localDate}T12:00:00Z`).getUTCDay();
     (day === 0 || day === 6 ? weekends : weekdays).push(sample.total_joueurs);
   }
   const weekendAverage = weekends.length ? sum(weekends) / weekends.length : null;
@@ -996,7 +1315,7 @@ function calculateMetrics(range) {
   const hourlyOfficial = Array.from({length:24}, () => []);
   const hourlyCustom = Array.from({length:24}, () => []);
   for (const sample of analysis) {
-    const hour = Number(parisDateTime(sample).time.slice(0, 2));
+    const hour = Number(zonedDateTime(sample).time.slice(0, 2));
     if (hour < 0 || hour > 23) continue;
     if (sample.joueurs_officiels !== null) hourlyOfficial[hour].push(sample.joueurs_officiels);
     if (sample.joueurs_custom !== null) hourlyCustom[hour].push(sample.joueurs_custom);
@@ -1139,7 +1458,7 @@ function renderServerLeader() {
 function verticalMarkers(samples) {
   const byDay = new Map();
   samples.forEach((sample, index) => {
-    const local = parisDateTime(sample);
+    const local = zonedDateTime(sample);
     const parts = local.time.split(":");
     const minute = Number(parts[0]) * 60 + Number(parts[1]);
     if (!Number.isFinite(minute)) return;
@@ -1220,7 +1539,7 @@ function drawCharts(range, metrics) {
   if (trafficChart) trafficChart.destroy();
   if (hourlyChart) hourlyChart.destroy();
 
-  const labels = range.map(sample => parisDateTime(sample).time.slice(0, 5));
+  const labels = range.map(sample => zonedDateTime(sample).time.slice(0, 5));
   const capacityValues = range
     .map(sample => sample.capacite_totale)
     .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
@@ -1347,7 +1666,7 @@ function drawCharts(range, metrics) {
           callbacks: {
             title(items) {
               const sample = range[items[0].dataIndex];
-              return sample ? parisDateTime(sample).label : "";
+              return sample ? zonedDateTime(sample).label : "";
             },
             afterTitle(items) {
               const sample = range[items[0].dataIndex];
@@ -1376,7 +1695,7 @@ function drawCharts(range, metrics) {
             callback(value, index) {
               const sample = range[index];
               if (!sample) return "";
-              return parisDateTime(sample).time.slice(0,5);
+              return zonedDateTime(sample).time.slice(0,5);
             },
             font:{size:9}
           }
@@ -1497,8 +1816,8 @@ function updateDashboard() {
         ? `${fmt(metrics.instanceRange[0])}–${fmt(metrics.instanceRange[1])}`
         : "N/A"
     } · ${range.length
-      ? `${parisDateTime(range[0]).label} → ${parisDateTime(range[range.length - 1]).label}`
-      : "No data"} (Paris time)`,
+      ? `${zonedDateTime(range[0]).label} → ${zonedDateTime(range[range.length - 1]).label}`
+      : "No data"} • ${activeTimeZoneLabel()}`,
   );
 
   renderSparklines(metrics);
@@ -1522,23 +1841,55 @@ function updateSliderLabels() {
 
 function updateTrackerHealth() {
   const badge = $("tracker-health");
-  const timestamp = DATA.latest_sample && DATA.latest_sample.timestamp;
+  const latest = DATA.latest_sample || {};
+  const timestamp = latest.timestamp;
   const measuredAt = timestamp ? Date.parse(timestamp) : NaN;
-  if (!Number.isFinite(measuredAt)) {
-    badge.textContent = "Last update: unavailable";
-    badge.classList.add("stale");
-    badge.removeAttribute("title");
-    return;
+  const elapsedMinutes = Number.isFinite(measuredAt)
+    ? Math.max(0, Math.floor((Date.now() - measuredAt) / 60000))
+    : Infinity;
+  const gameUpdate = latest.instances_officielles !== null
+    && latest.joueurs_custom !== null
+    && Number.isFinite(Number(latest.instances_officielles))
+    && Number(latest.instances_officielles) < 5
+    && Number(latest.joueurs_custom) > 0;
+  const activeKey = "vectaria-game-update-active";
+  const detectedKey = "vectaria-last-game-update-detected";
+  let detectedAt = null;
+  try {
+    const wasActive = localStorage.getItem(activeKey) === "true";
+    if (gameUpdate && !wasActive) {
+      localStorage.setItem(detectedKey, new Date().toISOString());
+    }
+    if (gameUpdate) {
+      localStorage.setItem(activeKey, "true");
+    } else {
+      localStorage.removeItem(activeKey);
+    }
+    detectedAt = localStorage.getItem(detectedKey);
+  } catch (error) {
+    console.warn("Could not persist the last game update detection time.", error);
   }
-  const elapsedMinutes = Math.max(0, Math.floor((Date.now() - measuredAt) / 60000));
-  const ageLabel = elapsedMinutes < 1
-    ? "just now"
-    : elapsedMinutes < 60
-      ? `${elapsedMinutes} min ago`
-      : `${Math.floor(elapsedMinutes / 60)}h ${elapsedMinutes % 60}m ago`;
-  badge.textContent = `Last update: ${ageLabel}`;
-  badge.classList.toggle("stale", elapsedMinutes > 35);
-  badge.title = `Timestamp (Paris time): ${new Date(measuredAt).toLocaleString("en-GB", {timeZone:"Europe/Paris"})}`;
+
+  badge.classList.remove("stale", "delayed", "maintenance", "operational");
+  const readingTitle = Number.isFinite(measuredAt)
+    ? `Last reading: ${new Date(measuredAt).toLocaleString("en-GB", {timeZone:activeTimeZone()})} (${activeTimeZoneLabel()})`
+    : "No valid tracker reading is available.";
+  if (elapsedMinutes > 35) {
+    badge.textContent = "TRACKER DELAYED";
+    badge.classList.add("delayed");
+    badge.title = `${readingTitle} • ${Number.isFinite(elapsedMinutes) ? `${elapsedMinutes} minutes old` : "reading unavailable"}`;
+  } else if (gameUpdate) {
+    badge.textContent = "GAME UPDATE / MAINTENANCE";
+    badge.classList.add("maintenance");
+    const detectedLabel = detectedAt
+      ? new Date(detectedAt).toLocaleString("en-GB", {timeZone:activeTimeZone()})
+      : "time unavailable";
+    badge.title = `${readingTitle} • Last Game Update Detected: ${detectedLabel}`;
+  } else {
+    badge.textContent = "SERVERS: OPERATIONAL";
+    badge.classList.add("operational");
+    badge.title = readingTitle;
+  }
 }
 
 function renderStoreInsights() {
@@ -1601,6 +1952,422 @@ function renderStoreInsights() {
     : "No attributable creator publications this month in the available data.";
 }
 
+let serverSort = {field:"players", direction:-1};
+let selectedCustomServers = new Set();
+let customServerMetric = "players";
+let customCompareChart = null;
+const customServerColors = ["#2b6cb0", "#2f855a", "#dd6b20", "#6b46c1", "#c05621"];
+
+function customHistoryForServer(name) {
+  const history = DATA.custom_history || {};
+  const servers = history.servers || {};
+  return servers[name] || null;
+}
+
+function createServerSparkline(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "server-sparkline");
+  svg.setAttribute("viewBox", "0 0 90 26");
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", `${name} 7-day player trend`);
+  const series = customHistoryForServer(name);
+  const values = series ? series.players : [];
+  const capacity = Number(series && series.capacity);
+  const valid = values.map(value => (
+    typeof value === "number" && Number.isFinite(value)
+      ? (capacity > 0 ? value / capacity * 100 : value)
+      : null
+  ));
+  const available = valid.filter(value => value !== null);
+  if (!available.length) {
+    svg.setAttribute("title", "No 7-day history available");
+    return svg;
+  }
+  const maximum = Math.max(1, ...available);
+  const denominator = Math.max(1, valid.length - 1);
+  let pathData = "";
+  let drawing = false;
+  valid.forEach((value, index) => {
+    if (value === null) {
+      drawing = false;
+      return;
+    }
+    const x = 1 + index / denominator * 88;
+    const y = 24 - (value / maximum * 21);
+    pathData += `${drawing ? "L" : "M"}${x.toFixed(1)},${y.toFixed(1)} `;
+    drawing = true;
+  });
+  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", pathData.trim());
+  svg.appendChild(path);
+  svg.setAttribute("title", `${available.length} available readings · peak ${fmt(Math.max(...available),1)}${capacity > 0 ? "% capacity" : " players"}`);
+  return svg;
+}
+
+function renderCustomComparisonChart() {
+  const history = DATA.custom_history || {timestamps:[], servers:{}};
+  const timestamps = history.timestamps || [];
+  const selectedNames = Array.from(selectedCustomServers);
+  const statsPanel = $("server-selection-stats");
+  statsPanel.replaceChildren();
+  setText("server-selection-count", `${selectedNames.length} / 5 selected`);
+  if (customCompareChart) {
+    customCompareChart.destroy();
+    customCompareChart = null;
+  }
+
+  const datasets = selectedNames.map((name, datasetIndex) => {
+    const series = customHistoryForServer(name);
+    const values = series ? series.players : [];
+    const capacity = Number(series && series.capacity);
+    const plotted = timestamps.map((_, index) => {
+      const players = values[index];
+      if (typeof players !== "number" || !Number.isFinite(players)) return null;
+      if (customServerMetric === "fill") {
+        return capacity > 0 ? players / capacity * 100 : null;
+      }
+      return players;
+    });
+    const measured = plotted.filter(value => value !== null);
+    const stat = document.createElement("div");
+    stat.className = "server-selection-stat";
+    const title = document.createElement("strong");
+    title.textContent = name;
+    title.title = name;
+    const summary = document.createElement("span");
+    if (measured.length) {
+      const suffix = customServerMetric === "fill" ? "%" : "";
+      const precision = customServerMetric === "fill" ? 1 : 0;
+      summary.textContent = `Peak ${fmt(Math.max(...measured), precision)}${suffix} · Avg ${fmt(measured.reduce((sum, value) => sum + value, 0) / measured.length, precision)}${suffix}`;
+    } else {
+      summary.textContent = "Peak N/A · Avg N/A";
+    }
+    const capacityNote = document.createElement("small");
+    capacityNote.textContent = `Capacity: ${Number.isFinite(capacity) && capacity > 0 ? fmt(capacity) : "N/A"}`;
+    stat.append(title, summary, capacityNote);
+    statsPanel.appendChild(stat);
+    return {
+      label: name,
+      data: plotted,
+      borderColor: customServerColors[datasetIndex % customServerColors.length],
+      backgroundColor: customServerColors[datasetIndex % customServerColors.length],
+      borderWidth: 2,
+      pointRadius: 0,
+      pointHitRadius: 5,
+      tension: .22,
+      spanGaps: false,
+    };
+  });
+
+  if (!selectedNames.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "Select up to five servers below to compare their 7-day history.";
+    statsPanel.appendChild(empty);
+  } else if (!timestamps.length || !globalThis.Chart) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = !timestamps.length
+      ? "No custom server history available yet."
+      : "Chart.js could not be loaded.";
+    statsPanel.appendChild(empty);
+  }
+
+  if (!timestamps.length || !globalThis.Chart) return;
+  const labels = timestamps.map(timestamp => {
+    const date = new Date(timestamp);
+    return Number.isNaN(date.getTime())
+      ? timestamp
+      : date.toLocaleString("en-GB", {
+          timeZone: activeTimeZone(),
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+        });
+  });
+  customCompareChart = new Chart($("custom-compare-chart"), {
+    type: "line",
+    data: {labels, datasets},
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      animation: false,
+      interaction: {mode:"index", intersect:false},
+      plugins: {
+        legend: {
+          display: datasets.length > 0,
+          position: "bottom",
+          labels: {color:"#3b2313", boxWidth:10, font:{size:9}},
+        },
+        tooltip: {
+          callbacks: {
+            label(context) {
+              const suffix = customServerMetric === "fill" ? "%" : " players";
+              return `${context.dataset.label}: ${fmt(context.parsed.y, customServerMetric === "fill" ? 1 : 0)}${suffix}`;
+            },
+          },
+        },
+      },
+      scales: {
+        x: {
+          grid: {color:"rgba(92, 58, 33, 0.08)"},
+          ticks: {color:"#3b2313", maxTicksLimit:8, autoSkip:true, maxRotation:0, font:{size:8}},
+        },
+        y: {
+          beginAtZero: true,
+          max: customServerMetric === "fill" ? 100 : undefined,
+          title: {
+            display: true,
+            text: customServerMetric === "fill" ? "Fill Rate (%)" : "Players",
+            color: "#3b2313",
+            font: {size:9},
+          },
+          grid: {color:"rgba(92, 58, 33, 0.12)"},
+          ticks: {color:"#3b2313", font:{size:8}},
+        },
+      },
+    },
+  });
+}
+
+function updateCustomServerCheckboxes() {
+  document.querySelectorAll("#servers-table-body input[type='checkbox']").forEach(checkbox => {
+    checkbox.disabled = !checkbox.checked && selectedCustomServers.size >= 5;
+    checkbox.title = checkbox.disabled
+      ? "The comparison is limited to five servers."
+      : "Select this server for comparison.";
+  });
+}
+
+function renderCustomServers() {
+  const search = $("server-search").value.trim().toLowerCase();
+  const servers = (DATA.custom_servers || [])
+    .filter(server =>
+      `${server.name} ${server.creator} ${server.mode_or_tags}`.toLowerCase().includes(search)
+    )
+    .slice()
+    .sort((left, right) => {
+      const leftValue = serverSort.field === "rank" ? left.players : left[serverSort.field];
+      const rightValue = serverSort.field === "rank" ? right.players : right[serverSort.field];
+      if (typeof leftValue === "number" || typeof rightValue === "number") {
+        return ((Number(leftValue) || 0) - (Number(rightValue) || 0)) * serverSort.direction;
+      }
+      return String(leftValue || "").localeCompare(String(rightValue || ""), "en")
+        * serverSort.direction;
+    });
+  const body = $("servers-table-body");
+  body.replaceChildren();
+  setText("server-count", `${servers.length} / ${(DATA.custom_servers || []).length} servers`);
+  if (!servers.length) {
+    const row = document.createElement("tr");
+    const cell = document.createElement("td");
+    cell.colSpan = 9;
+    cell.className = "empty";
+    cell.textContent = "No matching custom servers.";
+    row.appendChild(cell);
+    body.appendChild(row);
+    return;
+  }
+  servers.forEach((server, index) => {
+    const row = document.createElement("tr");
+    const addCell = (value, title) => {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      if (title) cell.title = title;
+      row.appendChild(cell);
+    };
+    const selectCell = document.createElement("td");
+    selectCell.className = "server-select-cell";
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = selectedCustomServers.has(server.name);
+    checkbox.setAttribute("aria-label", `Compare ${server.name}`);
+    checkbox.disabled = !checkbox.checked && selectedCustomServers.size >= 5;
+    checkbox.title = checkbox.disabled
+      ? "The comparison is limited to five servers."
+      : "Select this server for comparison.";
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked && !selectedCustomServers.has(server.name)) {
+        if (selectedCustomServers.size >= 5) {
+          checkbox.checked = false;
+          updateCustomServerCheckboxes();
+          return;
+        }
+        selectedCustomServers.add(server.name);
+      } else {
+        selectedCustomServers.delete(server.name);
+      }
+      updateCustomServerCheckboxes();
+      renderCustomComparisonChart();
+    });
+    selectCell.appendChild(checkbox);
+    row.appendChild(selectCell);
+    addCell(String(index + 1));
+    addCell(server.name, server.name);
+    addCell(server.creator, server.creator);
+    addCell(server.mode_or_tags, server.mode_or_tags);
+
+    const playersCell = document.createElement("td");
+    const progress = document.createElement("div");
+    progress.className = "server-progress";
+    const track = document.createElement("div");
+    track.className = "progress-track";
+    const fill = document.createElement("div");
+    fill.className = "progress-fill";
+    const fillPercent = Number.isFinite(Number(server.fill_pct))
+      ? Math.max(0, Math.min(100, Number(server.fill_pct)))
+      : 0;
+    fill.style.width = `${fillPercent}%`;
+    track.appendChild(fill);
+    const progressValue = document.createElement("span");
+    progressValue.className = "progress-value";
+    progressValue.textContent = server.capacity === null
+      ? `${fmt(server.players)} / N/A`
+      : `${fmt(server.players)} / ${fmt(server.capacity)}`;
+    progress.append(track, progressValue);
+    playersCell.appendChild(progress);
+    row.appendChild(playersCell);
+    addCell(server.share_pct === null ? "N/A" : `${fmt(server.share_pct,1)}%`);
+    const trendCell = document.createElement("td");
+    trendCell.appendChild(createServerSparkline(server.name));
+    row.appendChild(trendCell);
+    addCell(server.views === null ? "N/A" : fmt(server.views));
+    body.appendChild(row);
+  });
+}
+
+let activeSkinFilter = "all";
+function renderSkinExplorer() {
+  const search = $("skin-search").value.trim().toLowerCase();
+  const skins = (DATA.skin_explorer || []).filter(skin => {
+    const searchMatch = `${skin.name} ${skin.creator}`.toLowerCase().includes(search);
+    const filterMatch = activeSkinFilter === "all"
+      || (activeSkinFilter === "3d" && skin.is_3d)
+      || (activeSkinFilter === "body" && skin.is_2d_body)
+      || (activeSkinFilter === "free" && skin.price === 0)
+      || (activeSkinFilter === "prestige" && skin.price !== null && skin.price > 50);
+    return searchMatch && filterMatch;
+  });
+  const grid = $("skin-grid");
+  grid.replaceChildren();
+  setText("skin-count", `${skins.length} / ${(DATA.skin_explorer || []).length} skins`);
+  if (!skins.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.textContent = "No skins match this search or filter.";
+    grid.appendChild(empty);
+  }
+  skins.forEach(skin => {
+    const card = document.createElement("article");
+    card.className = "skin-card";
+    const preview = document.createElement("img");
+    preview.className = "skin-preview";
+    preview.alt = `${skin.name} preview`;
+    preview.loading = "lazy";
+    preview.onerror = () => {
+      const placeholder = document.createElement("div");
+      placeholder.className = "skin-preview-placeholder";
+      placeholder.textContent = "Preview unavailable";
+      preview.replaceWith(placeholder);
+    };
+    if (skin.preview_url) {
+      try {
+        const previewUrl = new URL(skin.preview_url);
+        if (previewUrl.protocol === "https:") preview.src = previewUrl.href;
+      } catch (error) {
+        console.warn("Ignoring an invalid skin preview URL.", error);
+      }
+    }
+
+    const content = document.createElement("div");
+    content.className = "skin-card-body";
+    const name = document.createElement("div");
+    name.className = "skin-name";
+    name.textContent = skin.name;
+    name.title = skin.name;
+    const creator = document.createElement("div");
+    creator.className = "skin-creator";
+    creator.textContent = skin.creator;
+    creator.title = skin.creator;
+    const meta = document.createElement("div");
+    meta.className = "skin-card-meta";
+    const type = document.createElement("span");
+    type.className = "skin-type";
+    type.textContent = skin.is_3d ? "3D" : skin.is_2d_body ? "2D BODY" : "2D";
+    const price = document.createElement("span");
+    price.className = "skin-price";
+    price.textContent = skin.price === null ? "N/A" : `${fmt(skin.price)} coupons`;
+    meta.append(type, price);
+    content.append(name, creator, meta);
+    card.append(preview, content);
+    grid.appendChild(card);
+  });
+
+  const creatorList = $("creator-rank-list");
+  creatorList.replaceChildren();
+  const creators = (DATA.store_insights && DATA.store_insights.top_creators_30d) || [];
+  if (!creators.length) {
+    const empty = document.createElement("li");
+    empty.className = "empty";
+    empty.textContent = "No creator activity available.";
+    creatorList.appendChild(empty);
+    return;
+  }
+  creators.forEach((creator, index) => {
+    const row = document.createElement("li");
+    const rank = document.createElement("span");
+    rank.className = "creator-rank-number";
+    rank.textContent = String(index + 1);
+    const name = document.createElement("span");
+    name.className = "creator-rank-name";
+    name.textContent = creator.name;
+    name.title = creator.name;
+    const count = document.createElement("span");
+    count.className = "creator-rank-count";
+    count.textContent = `${fmt(creator.skins)} skins`;
+    row.append(rank, name, count);
+    creatorList.appendChild(row);
+  });
+}
+
+function openContentModal(dialog, focusTarget, opener) {
+  dialog.dataset.opener = opener.id;
+  dialog.showModal();
+  if (focusTarget) focusTarget.focus();
+}
+
+function bindModal(dialogId, openerId, focusId, render, afterOpen) {
+  const dialog = $(dialogId);
+  const opener = $(openerId);
+  const open = () => {
+    render();
+    openContentModal(dialog, $(focusId), opener);
+    if (afterOpen) afterOpen();
+  };
+  opener.addEventListener("click", open);
+  opener.addEventListener("keydown", event => {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      open();
+    }
+  });
+  dialog.querySelector(".modal-close").addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog) dialog.close();
+  });
+  dialog.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      dialog.close();
+    }
+  });
+  dialog.addEventListener("close", () => {
+    const previousOpener = $(dialog.dataset.opener);
+    if (previousOpener) previousOpener.focus();
+  });
+}
+
 renderTopThree();
 renderServerLeader();
 updateSliderLabels();
@@ -1623,7 +2390,12 @@ document.querySelectorAll(".scenario-button").forEach(button => {
   });
 });
 $("period-select").addEventListener("change", updateDashboard);
-setText("coverage-label", `${DATA.sample_count} readings · ${DATA.coverage_start} → ${DATA.coverage_end} (Paris time)`);
+$("timezone-select").addEventListener("change", () => {
+  updateDashboard();
+  updateTrackerHealth();
+  if ($("servers-modal").open) renderCustomComparisonChart();
+});
+setText("coverage-label", `${DATA.sample_count} readings · ${DATA.coverage_start} → ${DATA.coverage_end} • ${activeTimeZoneLabel()}`);
 updateDashboard();
 
 const investorDialog = $("investor-dialog");
@@ -1684,6 +2456,68 @@ investorForm.addEventListener("submit", async event => {
   $("investor-section").hidden = false;
   investorDialog.close();
   document.querySelector(".investor-section").scrollIntoView({block:"nearest", behavior:"smooth"});
+});
+
+function prepareCustomServerModal() {
+  selectedCustomServers = new Set();
+  const topServer = (DATA.custom_servers || [])[0];
+  if (topServer) selectedCustomServers.add(topServer.name);
+  renderCustomServers();
+}
+
+bindModal(
+  "servers-modal",
+  "top3-open",
+  "server-search",
+  prepareCustomServerModal,
+  () => requestAnimationFrame(renderCustomComparisonChart),
+);
+bindModal("skins-modal", "workshop-open", "skin-search", renderSkinExplorer);
+$("store-open").addEventListener("click", () => {
+  renderSkinExplorer();
+  openContentModal($("skins-modal"), $("skin-search"), $("store-open"));
+});
+$("store-open").addEventListener("keydown", event => {
+  if (event.key === "Enter" || event.key === " ") {
+    event.preventDefault();
+    $("store-open").click();
+  }
+});
+$("server-search").addEventListener("input", renderCustomServers);
+document.querySelectorAll("[data-server-metric]").forEach(button => {
+  button.addEventListener("click", () => {
+    customServerMetric = button.dataset.serverMetric;
+    document.querySelectorAll("[data-server-metric]").forEach(toggle =>
+      toggle.classList.toggle("active", toggle === button)
+    );
+    renderCustomComparisonChart();
+  });
+});
+document.querySelectorAll("[data-server-sort]").forEach(button => {
+  button.addEventListener("click", () => {
+    const field = button.dataset.serverSort;
+    if (field === "rank") {
+      serverSort = {field:"players", direction:-1};
+    } else {
+      serverSort = {
+        field,
+        direction: serverSort.field === field ? -serverSort.direction : (
+          ["players", "capacity", "share_pct", "views"].includes(field) ? -1 : 1
+        )
+      };
+    }
+    renderCustomServers();
+  });
+});
+$("skin-search").addEventListener("input", renderSkinExplorer);
+document.querySelectorAll("[data-skin-filter]").forEach(button => {
+  button.addEventListener("click", () => {
+    activeSkinFilter = button.dataset.skinFilter;
+    document.querySelectorAll("[data-skin-filter]").forEach(filter =>
+      filter.classList.toggle("active", filter === button)
+    );
+    renderSkinExplorer();
+  });
 });
 </script>
 </body>

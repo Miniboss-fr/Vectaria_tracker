@@ -24,8 +24,17 @@ HEURE_SCAN_SKINS = (0, 5)
 
 CSV_DETAIL_SERVEURS = "vectaria_full_stats.csv"
 CSV_SYNTHESE_20M = "vectaria_synthese_20m.csv"
+FICHIER_HISTORIQUE_CUSTOM = "custom_history.json"
 FICHIER_CACHE = "known_servers.json"
 FICHIER_ETAT = "tracker_state.json"
+TAILLE_MAX_DETAIL_OCTETS = 20 * 1024 * 1024
+MAX_POINTS_HISTORIQUE_CUSTOM = 672
+JOURS_HISTORIQUE_CUSTOM = 7
+DETAIL_HEADERS = [
+    "timestamp_utc", "type", "mode_ou_tags", "noeud_physique", "id",
+    "nom_serveur", "createur_ou_uri", "joueurs_actifs", "capacite",
+    "vues_cumulees", "horloge_serveur",
+]
 
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36",
@@ -138,6 +147,216 @@ def lire_derniere_valeur_synthese(colonne):
     except ValueError:
         LOGGER.warning("Valeur précédente invalide pour %s : %r", colonne, valeur)
         return None
+
+
+def parser_timestamp_utc(value):
+    if not value:
+        return None
+    try:
+        moment = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return moment.replace(tzinfo=timezone.utc) if moment.tzinfo is None else moment.astimezone(timezone.utc)
+
+
+def date_timestamp(value):
+    moment = parser_timestamp_utc(value)
+    if moment is not None:
+        return moment.strftime("%Y-%m-%d")
+    return "inconnue"
+
+
+def faire_pivoter_csv_detail():
+    if not os.path.isfile(CSV_DETAIL_SERVEURS):
+        return
+    if os.path.getsize(CSV_DETAIL_SERVEURS) < TAILLE_MAX_DETAIL_OCTETS:
+        return
+
+    premier_timestamp = ""
+    dernier_timestamp = ""
+    with open(CSV_DETAIL_SERVEURS, "r", newline="", encoding="utf-8-sig") as file:
+        for row in csv.DictReader(file):
+            timestamp = row.get("timestamp_utc", "")
+            if timestamp:
+                if not premier_timestamp:
+                    premier_timestamp = timestamp
+                dernier_timestamp = timestamp
+
+    debut = date_timestamp(premier_timestamp)
+    fin = date_timestamp(dernier_timestamp)
+    base = f"vectaria_full_stats_{debut}_au_{fin}"
+    archive_path = os.path.join(os.path.dirname(os.path.abspath(CSV_DETAIL_SERVEURS)), f"{base}.csv")
+    suffix = 1
+    while os.path.exists(archive_path):
+        archive_path = os.path.join(
+            os.path.dirname(os.path.abspath(CSV_DETAIL_SERVEURS)),
+            f"{base}_{suffix}.csv",
+        )
+        suffix += 1
+
+    os.rename(CSV_DETAIL_SERVEURS, archive_path)
+    with open(CSV_DETAIL_SERVEURS, "w", newline="", encoding="utf-8") as file:
+        csv.writer(file).writerow(DETAIL_HEADERS)
+    LOGGER.info("Rotation du CSV détaillé : %s", archive_path)
+
+
+def construire_historique_custom_initial():
+    cutoff = datetime.now(timezone.utc) - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
+    snapshots = {}
+    capacities = {}
+    if os.path.isfile(CSV_DETAIL_SERVEURS):
+        with open(CSV_DETAIL_SERVEURS, "r", newline="", encoding="utf-8-sig") as file:
+            for row in csv.DictReader(file):
+                moment = parser_timestamp_utc(row.get("timestamp_utc"))
+                if moment is None or moment < cutoff:
+                    continue
+                timestamp = moment.isoformat()
+                snapshot = snapshots.setdefault(timestamp, {})
+                name = row.get("nom_serveur") or row.get("id")
+                if not name:
+                    continue
+                if (row.get("type") or "").lower() == "custom":
+                    try:
+                        players = int(row.get("joueurs_actifs") or 0)
+                    except (TypeError, ValueError):
+                        players = None
+                    try:
+                        capacity = int(row.get("capacite") or 0)
+                    except (TypeError, ValueError):
+                        capacity = None
+                    snapshot[name] = players
+                    if capacity is not None and capacity > 0:
+                        capacities[name] = max(capacities.get(name, 0), capacity)
+
+    timestamps = sorted(snapshots)[-MAX_POINTS_HISTORIQUE_CUSTOM:]
+    server_names = {
+        name
+        for timestamp in timestamps
+        for name in snapshots[timestamp]
+    }
+    servers = {
+        name: {
+            "players": [snapshots[timestamp].get(name) for timestamp in timestamps],
+            "capacity": capacities.get(name),
+        }
+        for name in server_names
+    }
+    return {"timestamps": timestamps, "servers": servers}
+
+
+def historique_custom_valide(history):
+    if not isinstance(history, dict):
+        return False
+    timestamps = history.get("timestamps")
+    servers = history.get("servers")
+    if (
+        not isinstance(timestamps, list)
+        or not isinstance(servers, dict)
+        or any(not isinstance(timestamp, str) for timestamp in timestamps)
+    ):
+        return False
+    for server in servers.values():
+        if (
+            not isinstance(server, dict)
+            or not isinstance(server.get("players"), list)
+            or len(server["players"]) != len(timestamps)
+            or (
+                server.get("capacity") is not None
+                and (
+                    not isinstance(server["capacity"], (int, float))
+                    or isinstance(server["capacity"], bool)
+                )
+            )
+            or any(
+                value is not None and (
+                    not isinstance(value, (int, float)) or isinstance(value, bool)
+                )
+                for value in server["players"]
+            )
+        ):
+            return False
+    return True
+
+
+def charger_historique_custom():
+    if not os.path.isfile(FICHIER_HISTORIQUE_CUSTOM):
+        return construire_historique_custom_initial()
+    history = charger_json(FICHIER_HISTORIQUE_CUSTOM, {})
+    if not historique_custom_valide(history):
+        LOGGER.warning(
+            "Historique custom invalide; reconstruction depuis %s.",
+            CSV_DETAIL_SERVEURS,
+        )
+        return construire_historique_custom_initial()
+    return history
+
+
+def mettre_a_jour_historique_custom(history, timestamp_utc, lignes):
+    timestamps = history["timestamps"]
+    servers = history["servers"]
+    history_size = len(timestamps)
+
+    if timestamp_utc in timestamps:
+        index = timestamps.index(timestamp_utc)
+        for server in servers.values():
+            server["players"][index] = None
+    else:
+        timestamps.append(timestamp_utc)
+        index = len(timestamps) - 1
+        for server in servers.values():
+            server["players"].append(None)
+
+    for row in lignes:
+        if row[1] != "custom":
+            continue
+        name = row[5] or row[4]
+        if not name:
+            continue
+        try:
+            players = int(row[7])
+        except (TypeError, ValueError):
+            players = None
+        try:
+            capacity = int(row[8])
+        except (TypeError, ValueError):
+            capacity = None
+        if name not in servers:
+            servers[name] = {
+                "players": [None] * history_size + (
+                    [None] if len(timestamps) > history_size else []
+                ),
+                "capacity": None,
+            }
+        servers[name]["players"][index] = players
+        if capacity is not None and capacity > 0:
+            prior_capacity = servers[name].get("capacity")
+            servers[name]["capacity"] = max(prior_capacity or 0, capacity)
+
+    moment_actuel = parser_timestamp_utc(timestamp_utc)
+    if moment_actuel is not None:
+        cutoff = moment_actuel - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
+        indices_conserves = []
+        for index, value in enumerate(timestamps):
+            point_time = parser_timestamp_utc(value)
+            if point_time is not None and point_time >= cutoff:
+                indices_conserves.append(index)
+        timestamps[:] = [timestamps[index] for index in indices_conserves]
+        for server in servers.values():
+            server["players"][:] = [
+                server["players"][index] for index in indices_conserves
+            ]
+
+    excess = len(timestamps) - MAX_POINTS_HISTORIQUE_CUSTOM
+    if excess > 0:
+        del timestamps[:excess]
+        for server in servers.values():
+            del server["players"][:excess]
+    history["servers"] = {
+        name: server
+        for name, server in servers.items()
+        if any(value is not None for value in server["players"])
+    }
+    sauvegarder_json(FICHIER_HISTORIQUE_CUSTOM, history)
 
 
 def collecter_serveurs():
@@ -284,16 +503,15 @@ def collecter_serveurs():
         cache_officiels.pop(uri, None)
     sauvegarder_json(FICHIER_CACHE, cache_officiels)
 
+    historique_custom = charger_historique_custom()
+    faire_pivoter_csv_detail()
     existe_detail = os.path.isfile(CSV_DETAIL_SERVEURS)
     with open(CSV_DETAIL_SERVEURS, mode="a", newline="", encoding="utf-8") as file:
         writer = csv.writer(file)
-        if not existe_detail:
-            writer.writerow([
-                "timestamp_utc", "type", "mode_ou_tags", "noeud_physique", "id",
-                "nom_serveur", "createur_ou_uri", "joueurs_actifs",
-                "capacite", "vues_cumulees", "horloge_serveur",
-            ])
+        if not existe_detail or os.path.getsize(CSV_DETAIL_SERVEURS) == 0:
+            writer.writerow(DETAIL_HEADERS)
         writer.writerows(lignes)
+    mettre_a_jour_historique_custom(historique_custom, timestamp_utc, lignes)
 
     nb_custom = sum(int(ligne[7]) for ligne in lignes if ligne[1] == "custom")
     cap_custom = sum(int(ligne[8]) for ligne in lignes if ligne[1] == "custom")
