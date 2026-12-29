@@ -118,6 +118,7 @@ def build_store_insights(skins, daily_rows, now=None):
     creator_names = {}
     recent_creators = set()
     recent_creator_skin_counts = Counter()
+    recent_creator_latest_skins = {}
     month_creators = Counter()
     recent_skins = []
     historical_creators = set()
@@ -150,6 +151,14 @@ def build_store_insights(skins, daily_rows, now=None):
                 creator_key = str(creator_id)
                 recent_creators.add(creator_key)
                 recent_creator_skin_counts[creator_key] += 1
+                previous = recent_creator_latest_skins.get(creator_key)
+                if previous is None or created_at > previous["created_at"]:
+                    preview_url = skin.get("previewUrl")
+                    recent_creator_latest_skins[creator_key] = {
+                        "created_at": created_at,
+                        "skin_name": str(skin.get("name") or "Untitled skin"),
+                        "preview_url": preview_url if isinstance(preview_url, str) else "",
+                    }
         if created_at >= month_start and creator_id:
             month_creators[str(creator_id)] += 1
 
@@ -184,6 +193,22 @@ def build_store_insights(skins, daily_rows, now=None):
     top_creator_id = (
         month_creators.most_common(1)[0][0] if month_creators else None
     )
+    ranked_creators = sorted(
+        recent_creator_skin_counts.items(),
+        key=lambda item: (
+            -item[1],
+            creator_names.get(item[0], "").casefold(),
+        ),
+    )[:10]
+    top_creators = []
+    for creator_id, count in ranked_creators:
+        latest_skin = recent_creator_latest_skins.get(creator_id, {})
+        top_creators.append({
+            "name": creator_names.get(creator_id, "Unknown creator"),
+            "skins": count,
+            "latest_skin_name": latest_skin.get("skin_name", ""),
+            "preview_url": latest_skin.get("preview_url", ""),
+        })
 
     return {
         "active_creators_30d": len(recent_creators) if skins else None,
@@ -203,19 +228,7 @@ def build_store_insights(skins, daily_rows, now=None):
         "priced_catalog_count": priced_catalog_count,
         "top_creator_month": creator_names.get(top_creator_id) if top_creator_id else None,
         "top_creator_month_skins": month_creators.get(top_creator_id) if top_creator_id else None,
-        "top_creators_30d": [
-            {
-                "name": creator_names.get(creator_id, "Unknown creator"),
-                "skins": count,
-            }
-            for creator_id, count in sorted(
-                recent_creator_skin_counts.items(),
-                key=lambda item: (
-                    -item[1],
-                    creator_names.get(item[0], "").casefold(),
-                ),
-            )[:10]
-        ],
+        "top_creators_30d": top_creators,
         "recent_skin_count": len(recent_skins) if skins else None,
     }
 
@@ -235,6 +248,22 @@ def parse_timestamp(row):
         ).astimezone(timezone.utc)
     except ValueError:
         return None
+
+
+def detect_maintenance_events(samples):
+    events = []
+    was_active = False
+    for sample in sorted(samples, key=lambda value: value["timestamp"]):
+        is_active = (
+            sample["instances_officielles"] is not None
+            and sample["instances_officielles"] < 5
+            and sample["joueurs_custom"] is not None
+            and sample["joueurs_custom"] > 0
+        )
+        if is_active and not was_active:
+            events.append({"timestamp": sample["timestamp"]})
+        was_active = is_active
+    return list(reversed(events[-5:]))
 
 
 def build_dashboard_data():
@@ -330,6 +359,7 @@ def build_dashboard_data():
         samples.append(sample)
 
     samples.sort(key=lambda sample: sample["timestamp"])
+    maintenance_events = detect_maintenance_events(samples)
     if samples:
         latest_timestamp = datetime.fromisoformat(samples[-1]["timestamp"])
         cutoff_30d = latest_timestamp - timedelta(days=30)
@@ -516,6 +546,7 @@ def build_dashboard_data():
         "median_instances": median_instances,
         "warmup_excluded_samples": warmup_count,
         "latest_sample": samples[-1] if samples else {},
+        "maintenance_events": maintenance_events,
         "snapshot_leaders": snapshot_leaders,
         "server_leader_24h": server_leader_24h,
         "custom_players": total_custom_players,
@@ -536,6 +567,10 @@ HTML_TEMPLATE = r"""<!doctype html>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>VECTARIA.IO — LIVE MONITOR</title>
+  <meta property="og:title" content="Vectaria.io — Live Server &amp; Community Monitor">
+  <meta property="og:description" content="Live monitoring of Vectaria.io servers, player activity, peak hours and the community UGC skin store.">
+  <meta property="og:type" content="website">
+  <meta name="theme-color" content="#5b3778">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/chart.js@4.4.7/dist/chart.umd.min.js'"></script>
   <style>
     :root {
@@ -570,7 +605,7 @@ HTML_TEMPLATE = r"""<!doctype html>
       height: 100vh;
       height: 100dvh;
       display: grid;
-      grid-template-rows: 44px 104px minmax(0, 1fr) auto;
+      grid-template-rows: 58px 104px minmax(0, 1fr) auto;
       gap: 10px;
       padding: 12px;
       min-height: 0;
@@ -662,6 +697,12 @@ HTML_TEMPLATE = r"""<!doctype html>
     }
     .tracker-status-wrap { display: flex; flex-direction: column; align-items: center; gap: 2px; min-width: 0; }
     .last-game-update { color: #f5ead6; font-size: 8px; line-height: 1.1; text-align: center; white-space: nowrap; }
+    .share-button { font: inherit; font-size: 10px; cursor: pointer; }
+    .restart-history { position: relative; color: #f5ead6; font-size: 8px; line-height: 1.2; }
+    .restart-history summary { cursor: pointer; font-size: 7px; font-weight: 700; line-height: 1; text-align: center; }
+    .restart-history-list { display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 20; width: 250px; max-height: 190px; overflow: auto; margin: 0; padding: 8px 8px 8px 25px; border: 2px solid #c59b63; border-radius: 5px; color: #3b2313; background: #f7efe1; box-shadow: 0 4px 0 #4a2e19; }
+    .restart-history[open] .restart-history-list { display: grid; gap: 5px; }
+    .restart-history-list li { padding: 3px 2px; border-bottom: 1px solid #d8c29e; }
     .tracker-health.stale { color: #3b2313; border-color: #7c561a; background: #e5b93b; }
     .export-button { color: #3b2313; border-color: #76551e; background: #e5b93b; text-decoration: none; }
     .export-button:hover { background: #f0cb58; transform: translateY(-1px); }
@@ -865,11 +906,27 @@ HTML_TEMPLATE = r"""<!doctype html>
     .skin-price { color: #7a5438; white-space: nowrap; }
     .creator-rank-panel { min-width: 0; min-height: 0; overflow: auto; padding: 10px; border: 1px solid #c59b63; border-radius: 5px; background: #efe1c9; }
     .creator-rank-panel h3 { margin: 0 0 8px; color: #3b2313; font-size: 13px; }
+    .creator-podium { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 5px; margin: 0 0 10px; }
+    .creator-podium-card { display: grid; justify-items: center; gap: 3px; min-width: 0; padding: 5px 3px; border: 2px solid; border-radius: 5px; text-align: center; box-shadow: 0 2px 0 #d5bd98; }
+    .creator-podium-card.gold { min-height: 116px; border-color: #b38717; background: #f5e3a9; }
+    .creator-podium-card.silver { min-height: 104px; border-color: #858b92; background: #e6e5e2; }
+    .creator-podium-card.bronze { min-height: 96px; border-color: #9c5e2a; background: #efd0b2; }
+    .creator-podium-medal { color: #4a3321; font-size: 8px; font-weight: 900; }
+    .creator-podium-preview, .creator-podium-placeholder { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 4px; background: rgba(92, 58, 33, 0.1); object-fit: contain; }
+    .creator-podium-placeholder { color: #7a5438; font-size: 8px; }
+    .creator-podium-name { max-width: 100%; overflow: hidden; color: #3b2313; font-size: 8px; font-weight: 800; text-overflow: ellipsis; white-space: nowrap; }
+    .creator-podium-count { color: #7a5438; font-size: 7px; font-weight: 700; white-space: nowrap; }
+    .creator-rank-heading { margin: 0 0 5px; color: #7a5438; font-size: 9px; text-transform: uppercase; }
     .creator-rank-list { display: grid; gap: 5px; padding: 0; margin: 0; list-style: none; }
     .creator-rank-list li { display: grid; grid-template-columns: 20px minmax(0, 1fr) auto; align-items: center; gap: 6px; padding: 5px 6px; border-bottom: 1px solid #d8c29e; font-size: 10px; }
     .creator-rank-number { color: #6b46c1; font-weight: 900; }
     .creator-rank-name { overflow: hidden; color: #3b2313; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
     .creator-rank-count { color: #7a5438; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .peak-window { display: grid; gap: 3px; margin-top: 6px; padding: 6px 8px; border: 1px solid #c59b63; border-radius: 4px; color: #3b2313; background: #efe1c9; }
+    .peak-window-heading { display: flex; justify-content: space-between; gap: 6px; color: #7a5438; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+    .peak-window-row { display: flex; justify-content: space-between; gap: 5px; font-size: 9px; }
+    .peak-window-row strong { color: #3b2313; }
+    .peak-window-row span { color: #7a5438; text-align: right; }
     #chart-warning { display: none; position: absolute; inset: 0; place-items: center; padding: 16px; color: #3b2313; background: #f7efe1eF; text-align: center; }
     .empty { color: var(--muted); font-size: 11px; text-align: center; padding: 10px; }
     @media (max-width: 1050px), (max-height: 650px) {
@@ -923,8 +980,13 @@ HTML_TEMPLATE = r"""<!doctype html>
     <div class="tracker-status-wrap">
       <span class="tracker-health" id="tracker-health" aria-live="polite">SERVERS: OPERATIONAL</span>
       <span class="last-game-update" id="last-game-update" aria-live="polite">Last Game Update Detected: None recorded</span>
+      <details class="restart-history">
+        <summary>Recent restart history · last 5</summary>
+        <ol class="restart-history-list" id="restart-event-list"></ol>
+      </details>
     </div>
     <a class="export-button" href="vectaria_synthese_20m.csv" download="vectaria_synthese_20m.csv">Export CSV</a>
+    <button class="export-button share-button" id="share-button" type="button">Share</button>
     <div class="period-control">
       <label for="period-select">RANGE</label>
       <select id="period-select" aria-label="Displayed time range">
@@ -993,6 +1055,14 @@ HTML_TEMPLATE = r"""<!doctype html>
           <span class="legend-item"><i class="legend-dot" style="--dot:var(--blue)"></i>Official</span>
           <span class="legend-item"><i class="legend-dot" style="--dot:var(--cyan)"></i>Custom</span>
         </div>
+        <section class="peak-window" aria-label="Best time to play and live mode split">
+          <div class="peak-window-heading">
+            <strong>Best Time to Play · Live Mode Split</strong>
+            <span id="peak-window-zone">Paris (CET)</span>
+          </div>
+          <div class="peak-window-row"><strong>Official</strong><span id="peak-window-official">N/A</span></div>
+          <div class="peak-window-row"><strong>Custom</strong><span id="peak-window-custom">N/A</span></div>
+        </section>
       </div>
       <div class="hourly-wrap"><canvas id="hourly-chart" aria-label="Average players by hour: official vs custom"></canvas></div>
       <div class="top3-block" id="top3-open" role="button" tabindex="0" aria-label="Browse all custom servers">
@@ -1169,7 +1239,9 @@ HTML_TEMPLATE = r"""<!doctype html>
         <div class="skin-grid" id="skin-grid"></div>
       </section>
       <aside class="creator-rank-panel">
-        <h3>Top 10 creators · 30 days</h3>
+        <h3>Creator Podium · 30 days</h3>
+        <div class="creator-podium" id="creator-podium"></div>
+        <h4 class="creator-rank-heading">Top 10 creators</h4>
         <ol class="creator-rank-list" id="creator-rank-list"></ol>
       </aside>
     </div>
@@ -1180,6 +1252,7 @@ HTML_TEMPLATE = r"""<!doctype html>
 const DATA = __DATA__;
 const $ = id => document.getElementById(id);
 const samples = DATA.samples || [];
+let shareFeedbackTimeout = null;
 const fmt = (value, digits=0) => {
   if (value === null || value === undefined || !Number.isFinite(Number(value))) return "N/A";
   return Number(value).toLocaleString("en-GB", {minimumFractionDigits:digits, maximumFractionDigits:digits});
@@ -1233,6 +1306,28 @@ function activeRange() {
   const duration = period === "24h" ? 24 * 60 * 60 * 1000 : 7 * 24 * 60 * 60 * 1000;
   const start = end - duration;
   return samples.filter(sample => Date.parse(sample.timestamp) >= start);
+}
+
+function bestThreeHourWindow(hourlyValues) {
+  let best = null;
+  for (let startHour = 0; startHour < 24; startHour++) {
+    const values = [0, 1, 2]
+      .map(offset => hourlyValues[(startHour + offset) % 24])
+      .filter(value => value !== null && value !== undefined && Number.isFinite(Number(value)))
+      .map(Number);
+    if (values.length !== 3) continue;
+    const average = sum(values) / values.length;
+    if (!best || average > best.average) {
+      best = {startHour, endHour:(startHour + 3) % 24, average};
+    }
+  }
+  return best;
+}
+
+function peakWindowLabel(window) {
+  if (!window) return "Not enough hourly data";
+  const hour = value => `${String(value).padStart(2, "0")}:00`;
+  return `${hour(window.startHour)}–${hour(window.endHour)} · ${fmt(window.average)} avg players`;
 }
 
 function sparkline(id, values) {
@@ -1326,6 +1421,8 @@ function calculateMetrics(range) {
     if (sample.joueurs_custom !== null) hourlyCustom[hour].push(sample.joueurs_custom);
   }
   const averageHours = values => values.map(hour => hour.length ? sum(hour) / hour.length : null);
+  const hourlyOfficialAverage = averageHours(hourlyOfficial);
+  const hourlyCustomAverage = averageHours(hourlyCustom);
 
   return {
     analysis,
@@ -1341,8 +1438,10 @@ function calculateMetrics(range) {
     fill,
     nodes,
     instanceRange,
-    hourlyOfficial: averageHours(hourlyOfficial),
-    hourlyCustom: averageHours(hourlyCustom)
+    hourlyOfficial: hourlyOfficialAverage,
+    hourlyCustom: hourlyCustomAverage,
+    peakWindowOfficial: bestThreeHourWindow(hourlyOfficialAverage),
+    peakWindowCustom: bestThreeHourWindow(hourlyCustomAverage)
   };
 }
 
@@ -1762,6 +1861,9 @@ function updateDashboard() {
   const range = activeRange();
   const metrics = calculateMetrics(range);
   const finance = financials(metrics);
+  setText("peak-window-zone", activeTimeZoneLabel());
+  setText("peak-window-official", peakWindowLabel(metrics.peakWindowOfficial));
+  setText("peak-window-custom", peakWindowLabel(metrics.peakWindowCustom));
   const min24hText = metrics.min24h === null ? "N/A" : fmt(metrics.min24h);
   const peak24hText = metrics.peak24h === null ? "N/A" : fmt(metrics.peak24h);
   const ratioText = metrics.weekendRatio === null ? "N/A" : `${fmt(metrics.weekendRatio,2)}x`;
@@ -1902,6 +2004,35 @@ function updateTrackerHealth() {
     badge.classList.add("operational");
     badge.title = readingTitle;
   }
+  renderMaintenanceEvents();
+}
+
+function renderMaintenanceEvents() {
+  const list = $("restart-event-list");
+  list.replaceChildren();
+  const events = (DATA.maintenance_events || []).slice(0, 5);
+  if (!events.length) {
+    const empty = document.createElement("li");
+    empty.textContent = "No restart or maintenance events detected.";
+    list.appendChild(empty);
+    return;
+  }
+  events.forEach(event => {
+    const item = document.createElement("li");
+    const measuredAt = Date.parse(event.timestamp);
+    const eventTime = Number.isFinite(measuredAt)
+      ? new Date(measuredAt).toLocaleString("en-GB", {
+          timeZone: activeTimeZone(),
+          day: "2-digit",
+          month: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          hourCycle: "h23",
+        })
+      : "Unknown time";
+    item.textContent = `${eventTime} — Server Restart Detected`;
+    list.appendChild(item);
+  });
 }
 
 function renderStoreInsights() {
@@ -2250,6 +2381,65 @@ function renderCustomServers() {
 }
 
 let activeSkinFilter = "all";
+function renderCreatorPodium(creators) {
+  const podium = $("creator-podium");
+  podium.replaceChildren();
+  const entries = [
+    {creator:creators[1], label:"Silver · #2", medal:"silver"},
+    {creator:creators[0], label:"Gold · #1", medal:"gold"},
+    {creator:creators[2], label:"Bronze · #3", medal:"bronze"},
+  ].filter(entry => entry.creator);
+
+  entries.forEach(entry => {
+    const creator = entry.creator;
+    const card = document.createElement("article");
+    card.className = `creator-podium-card ${entry.medal}`;
+    card.setAttribute("aria-label", `${entry.label}: ${creator.name}, ${fmt(creator.skins)} skins`);
+    const medal = document.createElement("span");
+    medal.className = "creator-podium-medal";
+    medal.textContent = entry.label;
+
+    let previewUrl = "";
+    if (creator.preview_url) {
+      try {
+        const parsedUrl = new URL(creator.preview_url);
+        if (parsedUrl.protocol === "https:") previewUrl = parsedUrl.href;
+      } catch (error) {
+        console.warn("Ignoring an invalid creator podium preview URL.", error);
+      }
+    }
+    let preview;
+    if (previewUrl) {
+      preview = document.createElement("img");
+      preview.className = "creator-podium-preview";
+      preview.alt = `${creator.latest_skin_name || creator.name}'s latest skin`;
+      preview.title = creator.latest_skin_name || "Latest skin";
+      preview.loading = "lazy";
+      preview.onerror = () => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "creator-podium-placeholder";
+        placeholder.textContent = "No preview";
+        preview.replaceWith(placeholder);
+      };
+      preview.src = previewUrl;
+    } else {
+      preview = document.createElement("div");
+      preview.className = "creator-podium-placeholder";
+      preview.textContent = "No preview";
+    }
+
+    const name = document.createElement("span");
+    name.className = "creator-podium-name";
+    name.textContent = creator.name;
+    name.title = `${creator.name} · ${creator.latest_skin_name || "Latest skin unavailable"}`;
+    const count = document.createElement("span");
+    count.className = "creator-podium-count";
+    count.textContent = `${fmt(creator.skins)} skins`;
+    card.append(medal, preview, name, count);
+    podium.appendChild(card);
+  });
+}
+
 function renderSkinExplorer() {
   const search = $("skin-search").value.trim().toLowerCase();
   const skins = (DATA.skin_explorer || []).filter(skin => {
@@ -2316,21 +2506,22 @@ function renderSkinExplorer() {
     grid.appendChild(card);
   });
 
+  const creators = (DATA.store_insights && DATA.store_insights.top_creators_30d) || [];
+  renderCreatorPodium(creators);
   const creatorList = $("creator-rank-list");
   creatorList.replaceChildren();
-  const creators = (DATA.store_insights && DATA.store_insights.top_creators_30d) || [];
-  if (!creators.length) {
+  if (creators.length <= 3) {
     const empty = document.createElement("li");
     empty.className = "empty";
-    empty.textContent = "No creator activity available.";
+    empty.textContent = "No additional creators to display.";
     creatorList.appendChild(empty);
     return;
   }
-  creators.forEach((creator, index) => {
+  creators.slice(3, 10).forEach((creator, index) => {
     const row = document.createElement("li");
     const rank = document.createElement("span");
     rank.className = "creator-rank-number";
-    rank.textContent = String(index + 1);
+    rank.textContent = String(index + 4);
     const name = document.createElement("span");
     name.className = "creator-rank-name";
     name.textContent = creator.name;
@@ -2406,6 +2597,41 @@ $("timezone-select").addEventListener("change", () => {
   updateDashboard();
   updateTrackerHealth();
   if ($("servers-modal").open) renderCustomComparisonChart();
+});
+$("share-button").addEventListener("click", async () => {
+  const button = $("share-button");
+  try {
+    if (!navigator.clipboard || typeof navigator.clipboard.writeText !== "function") {
+      throw new Error("Clipboard API unavailable.");
+    }
+    await navigator.clipboard.writeText(location.href);
+  } catch (clipboardError) {
+    try {
+      const field = document.createElement("textarea");
+      field.value = location.href;
+      field.setAttribute("readonly", "");
+      field.style.position = "fixed";
+      field.style.left = "-9999px";
+      document.body.appendChild(field);
+      let copied;
+      try {
+        field.select();
+        copied = document.execCommand("copy");
+      } finally {
+        field.remove();
+      }
+      if (!copied) throw new Error("Browser rejected clipboard fallback.");
+    } catch (fallbackError) {
+      console.error("Could not copy the dashboard URL.", fallbackError || clipboardError);
+      button.textContent = "Copy failed";
+      clearTimeout(shareFeedbackTimeout);
+      shareFeedbackTimeout = setTimeout(() => { button.textContent = "Share"; }, 1800);
+      return;
+    }
+  }
+  button.textContent = "Copied!";
+  clearTimeout(shareFeedbackTimeout);
+  shareFeedbackTimeout = setTimeout(() => { button.textContent = "Share"; }, 1800);
 });
 setText("coverage-label", `${DATA.sample_count} readings · ${DATA.coverage_start} → ${DATA.coverage_end} • ${activeTimeZoneLabel()}`);
 updateDashboard();

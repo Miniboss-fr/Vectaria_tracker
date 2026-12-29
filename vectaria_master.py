@@ -1,5 +1,6 @@
 import argparse
 import csv
+import glob
 import logging
 import os
 import random
@@ -30,6 +31,9 @@ FICHIER_ETAT = "tracker_state.json"
 TAILLE_MAX_DETAIL_OCTETS = 20 * 1024 * 1024
 MAX_POINTS_HISTORIQUE_CUSTOM = 672
 JOURS_HISTORIQUE_CUSTOM = 7
+INTERVALLE_HISTORIQUE_CUSTOM = timedelta(minutes=15)
+TROU_MAX_HISTORIQUE_CUSTOM = timedelta(minutes=30)
+EPOCH_UTC = datetime(1970, 1, 1, tzinfo=timezone.utc)
 DETAIL_HEADERS = [
     "timestamp_utc", "type", "mode_ou_tags", "noeud_physique", "id",
     "nom_serveur", "createur_ou_uri", "joueurs_actifs", "capacite",
@@ -200,43 +204,103 @@ def faire_pivoter_csv_detail():
     LOGGER.info("Rotation du CSV détaillé : %s", archive_path)
 
 
-def construire_historique_custom_initial():
-    cutoff = datetime.now(timezone.utc) - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
-    snapshots = {}
-    capacities = {}
-    if os.path.isfile(CSV_DETAIL_SERVEURS):
-        with open(CSV_DETAIL_SERVEURS, "r", newline="", encoding="utf-8-sig") as file:
+def arrondir_creneau_custom(moment, vers_le_haut=False):
+    secondes = int((moment - EPOCH_UTC).total_seconds())
+    largeur = int(INTERVALLE_HISTORIQUE_CUSTOM.total_seconds())
+    if vers_le_haut:
+        secondes = ((secondes + largeur - 1) // largeur) * largeur
+    else:
+        secondes = ((secondes + largeur // 2) // largeur) * largeur
+    return EPOCH_UTC + timedelta(seconds=secondes)
+
+
+def fichiers_csv_detail_chronologiques():
+    dossier = os.path.dirname(os.path.abspath(CSV_DETAIL_SERVEURS))
+    chemins = glob.glob(os.path.join(dossier, "vectaria_full_stats*.csv"))
+
+    def premier_timestamp(chemin):
+        with open(chemin, "r", newline="", encoding="utf-8-sig") as file:
             for row in csv.DictReader(file):
                 moment = parser_timestamp_utc(row.get("timestamp_utc"))
-                if moment is None or moment < cutoff:
+                if moment is not None:
+                    return moment
+        return datetime.max.replace(tzinfo=timezone.utc)
+
+    return sorted(chemins, key=lambda chemin: (premier_timestamp(chemin), chemin.casefold()))
+
+
+def construire_historique_custom_initial(maintenant=None):
+    maintenant = maintenant or datetime.now(timezone.utc)
+    cutoff = maintenant - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
+    debut_creneaux = arrondir_creneau_custom(cutoff, vers_le_haut=True)
+    fin_creneaux = arrondir_creneau_custom(maintenant)
+    snapshots = {}
+    capacities = {}
+
+    for chemin in fichiers_csv_detail_chronologiques():
+        with open(chemin, "r", newline="", encoding="utf-8-sig") as file:
+            for row in csv.DictReader(file):
+                moment = parser_timestamp_utc(row.get("timestamp_utc"))
+                if moment is None or moment < cutoff or moment > maintenant:
                     continue
-                timestamp = moment.isoformat()
-                snapshot = snapshots.setdefault(timestamp, {})
+                snapshot = snapshots.setdefault(moment, {})
+                if (row.get("type") or "").lower() != "custom":
+                    continue
                 name = row.get("nom_serveur") or row.get("id")
                 if not name:
                     continue
-                if (row.get("type") or "").lower() == "custom":
-                    try:
-                        players = int(row.get("joueurs_actifs") or 0)
-                    except (TypeError, ValueError):
-                        players = None
-                    try:
-                        capacity = int(row.get("capacite") or 0)
-                    except (TypeError, ValueError):
-                        capacity = None
-                    snapshot[name] = players
-                    if capacity is not None and capacity > 0:
-                        capacities[name] = max(capacities.get(name, 0), capacity)
+                try:
+                    players = int(row.get("joueurs_actifs") or 0)
+                except (TypeError, ValueError):
+                    players = None
+                try:
+                    capacity = int(row.get("capacite") or 0)
+                except (TypeError, ValueError):
+                    capacity = None
+                snapshot[name] = players
+                if capacity is not None and capacity > 0:
+                    capacities[name] = max(capacities.get(name, 0), capacity)
 
-    timestamps = sorted(snapshots)[-MAX_POINTS_HISTORIQUE_CUSTOM:]
+    if not snapshots:
+        return {"timestamps": [], "servers": {}}
+
+    slot_snapshots = {}
+    slot_distances = {}
+    for moment, snapshot in sorted(snapshots.items()):
+        slot = arrondir_creneau_custom(moment)
+        if slot < debut_creneaux or slot > fin_creneaux:
+            continue
+        distance = abs((moment - slot).total_seconds())
+        if slot not in slot_snapshots or distance < slot_distances[slot]:
+            slot_snapshots[slot] = snapshot
+            slot_distances[slot] = distance
+    if not slot_snapshots:
+        return {"timestamps": [], "servers": {}}
+
+    debut = min(slot_snapshots)
+    fin = max(slot_snapshots)
+    nombre_creneaux = int(
+        (fin - debut).total_seconds()
+        / INTERVALLE_HISTORIQUE_CUSTOM.total_seconds()
+    ) + 1
+    if nombre_creneaux > MAX_POINTS_HISTORIQUE_CUSTOM:
+        debut = fin - INTERVALLE_HISTORIQUE_CUSTOM * (MAX_POINTS_HISTORIQUE_CUSTOM - 1)
+        nombre_creneaux = MAX_POINTS_HISTORIQUE_CUSTOM
+    timestamps = [
+        (debut + INTERVALLE_HISTORIQUE_CUSTOM * index).isoformat()
+        for index in range(nombre_creneaux)
+    ]
     server_names = {
         name
-        for timestamp in timestamps
-        for name in snapshots[timestamp]
+        for snapshot in slot_snapshots.values()
+        for name in snapshot
     }
     servers = {
         name: {
-            "players": [snapshots[timestamp].get(name) for timestamp in timestamps],
+            "players": [
+                slot_snapshots.get(debut + INTERVALLE_HISTORIQUE_CUSTOM * index, {}).get(name)
+                for index in range(nombre_creneaux)
+            ],
             "capacity": capacities.get(name),
         }
         for name in server_names
@@ -278,33 +342,70 @@ def historique_custom_valide(history):
     return True
 
 
+def historique_custom_a_reconstruire(history):
+    if not historique_custom_valide(history):
+        return True
+    timestamps = history["timestamps"]
+    if not timestamps:
+        return False
+    instants = [parser_timestamp_utc(timestamp) for timestamp in timestamps]
+    if any(moment is None for moment in instants):
+        return True
+    largeur = INTERVALLE_HISTORIQUE_CUSTOM
+    for index, moment in enumerate(instants):
+        if timestamps[index] != moment.isoformat():
+            return True
+        if int((moment - EPOCH_UTC).total_seconds()) % int(largeur.total_seconds()):
+            return True
+        if index:
+            ecart = moment - instants[index - 1]
+            if ecart > TROU_MAX_HISTORIQUE_CUSTOM or ecart != largeur:
+                return True
+    return False
+
+
 def charger_historique_custom():
     if not os.path.isfile(FICHIER_HISTORIQUE_CUSTOM):
-        return construire_historique_custom_initial()
+        history = construire_historique_custom_initial()
+        sauvegarder_json(FICHIER_HISTORIQUE_CUSTOM, history)
+        return history
     history = charger_json(FICHIER_HISTORIQUE_CUSTOM, {})
-    if not historique_custom_valide(history):
+    if historique_custom_a_reconstruire(history):
         LOGGER.warning(
-            "Historique custom invalide; reconstruction depuis %s.",
-            CSV_DETAIL_SERVEURS,
+            "Historique custom invalide ou avec des créneaux manquants; "
+            "reconstruction depuis les CSV détaillés des 7 derniers jours."
         )
-        return construire_historique_custom_initial()
+        history = construire_historique_custom_initial()
+        sauvegarder_json(FICHIER_HISTORIQUE_CUSTOM, history)
     return history
 
 
 def mettre_a_jour_historique_custom(history, timestamp_utc, lignes):
+    moment_actuel = parser_timestamp_utc(timestamp_utc)
+    if moment_actuel is None:
+        raise ValueError(f"Timestamp invalide pour l'historique custom : {timestamp_utc!r}")
+    if not history["timestamps"] or historique_custom_a_reconstruire(history):
+        history = construire_historique_custom_initial(maintenant=moment_actuel)
+        sauvegarder_json(FICHIER_HISTORIQUE_CUSTOM, history)
+        return
+
     timestamps = history["timestamps"]
     servers = history["servers"]
-    history_size = len(timestamps)
+    dernier = parser_timestamp_utc(timestamps[-1])
+    slot_actuel = arrondir_creneau_custom(moment_actuel)
+    if slot_actuel < dernier or slot_actuel - dernier > TROU_MAX_HISTORIQUE_CUSTOM:
+        history = construire_historique_custom_initial(maintenant=moment_actuel)
+        sauvegarder_json(FICHIER_HISTORIQUE_CUSTOM, history)
+        return
 
-    if timestamp_utc in timestamps:
-        index = timestamps.index(timestamp_utc)
-        for server in servers.values():
-            server["players"][index] = None
-    else:
-        timestamps.append(timestamp_utc)
-        index = len(timestamps) - 1
+    while dernier < slot_actuel:
+        dernier += INTERVALLE_HISTORIQUE_CUSTOM
+        timestamps.append(dernier.isoformat())
         for server in servers.values():
             server["players"].append(None)
+    index = timestamps.index(slot_actuel.isoformat())
+    for server in servers.values():
+        server["players"][index] = None
 
     for row in lignes:
         if row[1] != "custom":
@@ -321,31 +422,20 @@ def mettre_a_jour_historique_custom(history, timestamp_utc, lignes):
         except (TypeError, ValueError):
             capacity = None
         if name not in servers:
-            servers[name] = {
-                "players": [None] * history_size + (
-                    [None] if len(timestamps) > history_size else []
-                ),
-                "capacity": None,
-            }
+            servers[name] = {"players": [None] * len(timestamps), "capacity": None}
         servers[name]["players"][index] = players
         if capacity is not None and capacity > 0:
             prior_capacity = servers[name].get("capacity")
             servers[name]["capacity"] = max(prior_capacity or 0, capacity)
 
-    moment_actuel = parser_timestamp_utc(timestamp_utc)
-    if moment_actuel is not None:
-        cutoff = moment_actuel - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
-        indices_conserves = []
-        for index, value in enumerate(timestamps):
-            point_time = parser_timestamp_utc(value)
-            if point_time is not None and point_time >= cutoff:
-                indices_conserves.append(index)
-        timestamps[:] = [timestamps[index] for index in indices_conserves]
-        for server in servers.values():
-            server["players"][:] = [
-                server["players"][index] for index in indices_conserves
-            ]
-
+    cutoff = moment_actuel - timedelta(days=JOURS_HISTORIQUE_CUSTOM)
+    indices_conserves = [
+        index for index, value in enumerate(timestamps)
+        if parser_timestamp_utc(value) >= cutoff
+    ]
+    timestamps[:] = [timestamps[index] for index in indices_conserves]
+    for server in servers.values():
+        server["players"][:] = [server["players"][index] for index in indices_conserves]
     excess = len(timestamps) - MAX_POINTS_HISTORIQUE_CUSTOM
     if excess > 0:
         del timestamps[:excess]
