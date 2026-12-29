@@ -1,5 +1,277 @@
 [
   {
+    "_id": "6b3261e66d27ecee8fd9a2ed",
+    "creator": {
+      "_id": "66f9917f610ce4ab91d44ea2",
+      "nickname": "Hackerzz"
+    },
+    "name": "Gray cat mask",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3261e66d27ecee8fd9a2ed/LQZVB4VROUU4F.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3261e66d27ecee8fd9a2ed/AJAY60IQ7SR26.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "glasses",
+    "createdAt": "2026-12-28T13:19:34.505Z"
+  },
+  {
+    "_id": "6b325f103d7efed98a2d1226",
+    "creator": {
+      "_id": "66f9917f610ce4ab91d44ea2",
+      "nickname": "Hackerzz"
+    },
+    "name": "Cheetah tail",
+    "description": "Fast cat tail",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b325f103d7efed98a2d1226/N3NPIPVP4AF6H.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b325f103d7efed98a2d1226/HRSWAGZV5JNM2.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "back",
+    "createdAt": "2026-12-28T13:07:28.484Z"
+  },
+  {
+    "_id": "6b3198626831dcb92524ecb1",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Tengu white",
+    "description": "⬜ hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3198626831dcb92524ecb1/RM8OFQCHTPYHR.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3198626831dcb92524ecb1/F69SQ1YN43QZ7.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-27T22:59:46.065Z"
+  },
+  {
+    "_id": "6b319829a69109a8049190aa",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Tengu red",
+    "description": "🟥 hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b319829a69109a8049190aa/U34E2DFGKONMQ.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b319829a69109a8049190aa/IF82OOUCE8ERO.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-27T22:58:49.198Z"
+  },
+  {
+    "_id": "6b3127dca69109a8047fc2d9",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Tengu black",
+    "description": "⬛ hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3127dca69109a8047fc2d9/MDKW5BX5NFDUY.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3127dca69109a8047fc2d9/57X3MBYP2Q96Q.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-27T14:59:40.415Z"
+  },
+  {
+    "_id": "6b303f0b2a82db1ecfa3a488",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "Tengu mask",
+    "description": "👺 #yokai #forest&mountainprotector #swordmaster #mistycpowers",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b303f0b2a82db1ecfa3a488/A2MJ12H0AJ37Z.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b303f0b2a82db1ecfa3a488/6TEMZPOAIDUQ0.glb",
+    "textureUrl": null,
+    "price": 18,
+    "type": "beard",
+    "createdAt": "2026-12-26T22:26:19.604Z"
+  },
+  {
+    "_id": "6b2fab092a8818771d3f4962",
+    "creator": {
+      "_id": "685443fbb89013c2e92441de",
+      "nickname": "Xx_ANGRYMAN_xX"
+    },
+    "name": "Crown of the Ice Lord",
+    "description": "The Ice Lord Crown is an ancient relic forged in the heart of eternal winter. Its razor-sharp blue spikes resemble frozen fangs, radiating an icy aura. A legendary crown destined for the ruler of a kingdom lost beneath the frost.",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2fab092a8818771d3f4962/JK6CPVJFU60E4.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2fab092a8818771d3f4962/H2E2S0R3WBJ6F.glb",
+    "textureUrl": null,
+    "price": 26,
+    "type": "hat",
+    "createdAt": "2026-12-26T11:54:49.045Z"
+  },
+  {
+    "_id": "6b2fa5a3b1685709ec1399c0",
+    "creator": {
+      "_id": "685443fbb89013c2e92441de",
+      "nickname": "Xx_ANGRYMAN_xX"
+    },
+    "name": "Bloodthorn",
+    "description": "The Bloodthorn Crown is a sinister crimson relic forged from the remnants of an ancient evil. Its jagged spikes rise like the claws of a demon, while its blood-red surface radiates a dark aura. A crown fit only for rulers of the damned.",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2fa5a3b1685709ec1399c0/H5U5O8W0EURGG.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2fa5a3b1685709ec1399c0/J7QEI99S6KS4Q.glb",
+    "textureUrl": null,
+    "price": 30,
+    "type": "hat",
+    "createdAt": "2026-12-26T11:31:47.961Z"
+  },
+  {
+    "_id": "6b2f13992a8818771d251750",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "-xStarDark-"
+    },
+    "name": "moon portal",
+    "description": "moon portal,I hope you like it",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f13992a8818771d251750/YZ5KFD0XVW8HF.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f13992a8818771d251750/9P79GO2D32D3W.glb",
+    "textureUrl": null,
+    "price": 24,
+    "type": "back",
+    "createdAt": "2026-12-26T01:08:41.182Z"
+  },
+  {
+    "_id": "6b2f119c54af8390f2c9d21a",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "-xStarDark-"
+    },
+    "name": "donut shaped float",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f119c54af8390f2c9d21a/BQ0S9W4633INI.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f119c54af8390f2c9d21a/4P5Z9S3NPUCRP.glb",
+    "textureUrl": null,
+    "price": 11,
+    "type": "back",
+    "createdAt": "2026-12-26T01:00:12.809Z"
+  },
+  {
+    "_id": "6b2f0c8cc2f240d9a68396df",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "-xStarDark-"
+    },
+    "name": "leather backpack",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f0c8cc2f240d9a68396df/V9SQ1LMV7IKYG.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f0c8cc2f240d9a68396df/B6IV0AIIBY7VT.glb",
+    "textureUrl": null,
+    "price": 16,
+    "type": "back",
+    "createdAt": "2026-12-26T00:38:36.651Z"
+  },
+  {
+    "_id": "6b2f0b4254af8390f2c8caa6",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "-xStarDark-"
+    },
+    "name": "imperial crown",
+    "description": "imperial crown ,made for you by your friend Juan ;-;",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f0b4254af8390f2c8caa6/SL1GKMMPDJS3C.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f0b4254af8390f2c8caa6/HIUQPY5VPOGOP.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "hat",
+    "createdAt": "2026-12-26T00:33:06.923Z"
+  },
+  {
+    "_id": "6b2f063eb1685709ecf6ccdd",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "-xStarDark-"
+    },
+    "name": "shark costume",
+    "description": "🦈shark costume,cool🦈",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f063eb1685709ecf6ccdd/E09RV7G78O11N.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f063eb1685709ecf6ccdd/W4R2PCOFZDXXZ.glb",
+    "textureUrl": null,
+    "price": 40,
+    "type": "back",
+    "createdAt": "2026-12-26T00:11:42.353Z"
+  },
+  {
+    "_id": "6b2ed9a954af8390f2c0edbe",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Kitsune ginger",
+    "description": "🟧 hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2ed9a954af8390f2c0edbe/E2FMWWZXEBO6N.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2ed9a954af8390f2c0edbe/K3C955S6GD4Y6.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-25T21:01:29.437Z"
+  },
+  {
+    "_id": "6b2ed97a2a8818771d1c93f5",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Kitsune blond",
+    "description": "🟨 hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2ed97a2a8818771d1c93f5/UU5ZBH4YIG3IV.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2ed97a2a8818771d1c93f5/DVMK0BSPAA640.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-25T21:00:42.306Z"
+  },
+  {
+    "_id": "6b2ed8e6b1685709ecef930d",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "hair for Kitsune black",
+    "description": "⬛ hats friendly hair in addition, I hope",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2ed8e6b1685709ecef930d/70MJTX3Z683TO.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2ed8e6b1685709ecef930d/8NHZYQNY9OWYV.glb",
+    "textureUrl": null,
+    "price": 14,
+    "type": "hair",
+    "createdAt": "2026-12-25T20:58:14.043Z"
+  },
+  {
+    "_id": "6b2ed7ffc2f240d9a67b29ac",
+    "creator": {
+      "_id": "697609fd13933534d9f6143d",
+      "nickname": "Patlast"
+    },
+    "name": "Kitsune mask",
+    "description": "🦊 #yokai #foxspirit #beauty #mistycpowers #willofthewisp",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2ed7ffc2f240d9a67b29ac/BE8GJ8176EHTN.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2ed7ffc2f240d9a67b29ac/IF8L0DUYZ7UED.glb",
+    "textureUrl": null,
+    "price": 18,
+    "type": "beard",
+    "createdAt": "2026-12-25T20:54:23.810Z"
+  },
+  {
     "_id": "6b2e2aba54af8390f29be81a",
     "creator": {
       "_id": "66e92cc7610ce4ab91fc8ab4",
@@ -30,6 +302,22 @@
     "price": 10,
     "type": "body",
     "createdAt": "2026-12-25T08:23:15.203Z"
+  },
+  {
+    "_id": "6b2d48f354af8390f276fabe",
+    "creator": {
+      "_id": "65c8c30de1e09804cc8284ab",
+      "nickname": "shiny47star74"
+    },
+    "name": "Rose Starlight",
+    "description": "A dreamy pair of magical wings adorned with shimmering stars, delicate pearls and celestial charms. ✧",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2d48f354af8390f276fabe/EGWEA1OED638V.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2d48f354af8390f276fabe/9BUTU3LQPUMIG.glb",
+    "textureUrl": null,
+    "price": 20,
+    "type": "back",
+    "createdAt": "2026-12-24T16:31:47.863Z"
   },
   {
     "_id": "6b2d2ea72a8818771dcca34f",
@@ -336,6 +624,22 @@
     "createdAt": "2026-12-22T17:54:55.576Z"
   },
   {
+    "_id": "6b2a5b502a8818771d4b500b",
+    "creator": {
+      "_id": "6b227c902584096fd8a74b5a",
+      "nickname": "Lilox"
+    },
+    "name": "Shinobu hair clip",
+    "description": "Shinobu wears a white butterfly hairpin with pale purple tips, which originally belonged to her late older sister, Kanae Kocho. She uses it to secure her hair into a flat bun at the back of her head, serving as a tribute to her sister's memory.",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2a5b502a8818771d4b500b/18J7STY6CGKS2.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2a5b502a8818771d4b500b/MI49VI2EW8RNN.glb",
+    "textureUrl": null,
+    "price": 4,
+    "type": "glasses",
+    "createdAt": "2026-12-22T11:13:20.621Z"
+  },
+  {
     "_id": "6b2a2a582a8818771d449af0",
     "creator": {
       "_id": "66bd811a610ce4ab919c2a91",
@@ -350,6 +654,70 @@
     "price": 14,
     "type": "shoulders",
     "createdAt": "2026-12-22T07:44:24.867Z"
+  },
+  {
+    "_id": "6b2985c1b1685709ecfcd6f2",
+    "creator": {
+      "_id": "69113bf9b89013c2e9a6397f",
+      "nickname": "_CooCooBug_"
+    },
+    "name": "Brown And Fuchsia",
+    "description": "The roots are growing out, gotta dye it back again?",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2985c1b1685709ecfcd6f2/KZMQB4F47O2FF.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2985c1b1685709ecfcd6f2/9RRD2B1FPRBRH.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "hair",
+    "createdAt": "2026-12-21T20:02:09.621Z"
+  },
+  {
+    "_id": "6b290f5db1685709ece2334a",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "Gray whiskers",
+    "description": "I would make it cheaper but lowest price is 15 :/",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b290f5db1685709ece2334a/UYCBDJL2HXBBL.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b290f5db1685709ece2334a/OT6JA2L91PODD.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "beard",
+    "createdAt": "2026-12-21T11:37:01.487Z"
+  },
+  {
+    "_id": "6b2902a0c2f240d9a66da2e1",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "White whiskers",
+    "description": "was hard to get the number of polygons right arghhhh but it worked :)",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2902a0c2f240d9a66da2e1/4UI9I3RG8NX0Z.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2902a0c2f240d9a66da2e1/TFJNBE2N0NJX9.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "beard",
+    "createdAt": "2026-12-21T10:42:40.599Z"
+  },
+  {
+    "_id": "6b2838612a8818771dfa145f",
+    "creator": {
+      "_id": "69d21fefe443c91f921dd887",
+      "nickname": "anii_"
+    },
+    "name": "Frostbite black boots",
+    "description": "and ofc, in black too..",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2838612a8818771dfa145f/WMVLA6RJ502X9.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2838612a8818771dfa145f/WVIQDEMXAX3EV.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "boots",
+    "createdAt": "2026-12-20T20:19:45.411Z"
   },
   {
     "_id": "6b281cf7b1685709ecbfd399",
@@ -398,6 +766,38 @@
     "price": 5,
     "type": "hat",
     "createdAt": "2026-12-20T08:17:12.732Z"
+  },
+  {
+    "_id": "6b270db62a8818771dbf3f3f",
+    "creator": {
+      "_id": "6873998cb89013c2e9df8560",
+      "nickname": "Fenix10_Builder"
+    },
+    "name": "Blue Motocross Helmet",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b270db62a8818771dbf3f3f/2UZJQHWK00O11.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b270db62a8818771dbf3f3f/GF4D6PATY6JIU.glb",
+    "textureUrl": null,
+    "price": 24,
+    "type": "hat",
+    "createdAt": "2026-12-19T23:05:26.280Z"
+  },
+  {
+    "_id": "6b26960154af8390f24a21a2",
+    "creator": {
+      "_id": "685443fbb89013c2e92441de",
+      "nickname": "Xx_ANGRYMAN_xX"
+    },
+    "name": "Maison Ivoire",
+    "description": "Deep mahogany meets soft ivory in a timeless blend of aristocratic charm. The structured coat and refined silhouette capture European heritage, where understated luxury, effortless grace, and classic sophistication speak louder than extravagance. 🤎",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b26960154af8390f24a21a2/U6DC69E1PTR1G.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b26960154af8390f24a21a2/KA3A3V870K6VG.png",
+    "price": 24,
+    "type": "body",
+    "createdAt": "2026-12-19T14:34:41.817Z"
   },
   {
     "_id": "6b268bbc2a8818771da03e8f",
@@ -480,6 +880,22 @@
     "createdAt": "2026-12-19T12:05:01.208Z"
   },
   {
+    "_id": "6b266c45c2f240d9a6f456c0",
+    "creator": {
+      "_id": "6873998cb89013c2e9df8560",
+      "nickname": "Fenix10_Builder"
+    },
+    "name": "Cosmic Boots",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b266c45c2f240d9a6f456c0/J0VL400FS8D39.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b266c45c2f240d9a6f456c0/JYKU3B34RGY54.glb",
+    "textureUrl": null,
+    "price": 30,
+    "type": "boots",
+    "createdAt": "2026-12-19T11:36:37.903Z"
+  },
+  {
     "_id": "6b265c41c2f240d9a6f1140a",
     "creator": {
       "_id": "67bac15ab89013c2e9b178d6",
@@ -542,6 +958,22 @@
     "price": 15,
     "type": "hair",
     "createdAt": "2026-12-19T05:59:46.304Z"
+  },
+  {
+    "_id": "6b260908c2f240d9a6e325d4",
+    "creator": {
+      "_id": "6ae690120415c9eca964b918",
+      "nickname": "Cuddles#ZQHRN2"
+    },
+    "name": "magical reindeer Christm",
+    "description": "Bring the Christmas spirit to your style! ❤️ A red sweater with beautiful snowflake details and an adorable little reindeer on the back. Pair it with green and black plaid pants for a unique holiday look. 🎅❄️",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b260908c2f240d9a6e325d4/Z4QKX3ETVLZJV.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b260908c2f240d9a6e325d4/KA4XZ44MNNEHA.png",
+    "price": 10,
+    "type": "body",
+    "createdAt": "2026-12-19T04:33:12.440Z"
   },
   {
     "_id": "6b25b77e54af8390f222fe3e",
@@ -800,6 +1232,22 @@
     "createdAt": "2026-12-18T01:20:28.802Z"
   },
   {
+    "_id": "6b247be62a8818771d3becf3",
+    "creator": {
+      "_id": "66f9917f610ce4ab91d44ea2",
+      "nickname": "Hackerzz"
+    },
+    "name": "Cat mask",
+    "description": "Maybe for therians?",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b247be62a8818771d3becf3/WZGT4WTBZD18J.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b247be62a8818771d3becf3/COIVIWXLJYT0V.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "glasses",
+    "createdAt": "2026-12-18T00:18:46.296Z"
+  },
+  {
     "_id": "6b245855c2f240d9a69cef98",
     "creator": {
       "_id": "696685aa13933534d939007a",
@@ -814,6 +1262,22 @@
     "price": 12,
     "type": "body",
     "createdAt": "2026-12-17T21:47:01.436Z"
+  },
+  {
+    "_id": "6b2455cec2f240d9a69c9153",
+    "creator": {
+      "_id": "6873998cb89013c2e9df8560",
+      "nickname": "Fenix10_Builder"
+    },
+    "name": "Bonnie Mask",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2455cec2f240d9a69c9153/B219DYW0V8MBP.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2455cec2f240d9a69c9153/BIFKTFRB5WQNP.glb",
+    "textureUrl": null,
+    "price": 17,
+    "type": "glasses",
+    "createdAt": "2026-12-17T21:36:14.120Z"
   },
   {
     "_id": "6b243c7a54af8390f2e8344c",
@@ -1342,6 +1806,22 @@
     "price": 6,
     "type": "body",
     "createdAt": "2026-12-15T17:54:24.528Z"
+  },
+  {
+    "_id": "6b214490c2f240d9a62619ca",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "Ginger tabby n white cat",
+    "description": "idk what to write",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b214490c2f240d9a62619ca/LSC8BPNJM74E7.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b214490c2f240d9a62619ca/9XGT45BUD63WJ.png",
+    "price": 8,
+    "type": "body",
+    "createdAt": "2026-12-15T13:45:52.444Z"
   },
   {
     "_id": "6b214233b1685709ec967df8",
