@@ -702,7 +702,7 @@
   "gs-guests-5b7fed62defbc869.gm.vectaria.io:7480": {
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-pc27g",
-    "echecs_consecutifs": 1
+    "echecs_consecutifs": 2
   },
   "gs-guests-d11e11474f2fa19.gm.vectaria.io:7621": {
     "mode": "creative",
@@ -772,6 +772,16 @@
   "gs-guests-47cb3251452418a5.gm.vectaria.io:7015": {
     "mode": "creative",
     "serverName": "guest-server-mtpgk-jm22x",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-62630b1dd725b3b.gm.vectaria.io:7582": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-sd4t7",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-45af0c739cc8c2da.gm.vectaria.io:7484": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-fjtcx",
     "echecs_consecutifs": 0
   }
 }
