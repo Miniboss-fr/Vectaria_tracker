@@ -566,13 +566,14 @@ HTML_TEMPLATE = r"""<!doctype html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>VECTARIA.IO — LIVE MONITOR</title>
+  <title>VECTARIA.IO - LIVE MONITOR</title>
   <meta property="og:title" content="Vectaria.io — Live Server &amp; Community Monitor">
   <meta property="og:description" content="Live monitoring of Vectaria.io servers, player activity, peak hours and the community UGC skin store.">
   <meta property="og:type" content="website">
   <meta name="theme-color" content="#5b3778">
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js" onerror="this.onerror=null;this.src='https://unpkg.com/chart.js@4.4.7/dist/chart.umd.min.js'"></script>
   <style>
+    @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap');
     :root {
       color-scheme: light;
       --bg: #9c6b43;
@@ -968,13 +969,355 @@ HTML_TEMPLATE = r"""<!doctype html>
       .result-card { min-height: 70px; }
       .skin-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
+    :root {
+      --bg: #b58150;
+      --panel: #f6efe2;
+      --panel-raised: #ede2ce;
+      --line: #cbb89d;
+      --text: #3d2817;
+      --muted: #76583a;
+      --green: #4da83b;
+      --wood-shadow: #2b1a0c;
+      --wood-dark: #4a2e16;
+      --gold: #e6c88a;
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+    }
+    body {
+      color: #3d2817;
+      background-color: #a37041;
+      background-image:
+        radial-gradient(circle at 12px 20px, #d2a16b 0 2px, #52351c 2.5px 3.5px, transparent 4px),
+        radial-gradient(circle at calc(100% - 12px) 20px, #d2a16b 0 2px, #52351c 2.5px 3.5px, transparent 4px),
+        repeating-linear-gradient(90deg, transparent 0 118px, rgba(67,42,22,.16) 118px 120px, transparent 120px 238px),
+        repeating-linear-gradient(180deg, #b58150 0 46px, #6e4726 46px 49px, #a37041 49px 94px, #6e4726 94px 97px);
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+    }
+    main {
+      position: relative;
+      padding: 24px 12px 12px;
+      border: 6px solid #5c3a1e;
+      outline: 2px solid #2b1a0c;
+      outline-offset: -2px;
+      background: rgba(68,42,22,.12);
+    }
+    main::before {
+      content: "";
+      position: absolute;
+      z-index: 3;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 14px;
+      border-bottom: 3px solid #5c3a1e;
+      background: repeating-linear-gradient(90deg, #f6efe2 0 24px, #8f3540 24px 48px);
+      box-shadow: inset 0 1px 0 #fff8eb;
+      pointer-events: none;
+    }
+    .header {
+      min-height: 0;
+      padding: 0 10px 0 12px;
+      border: 3px solid #e6c88a;
+      border-radius: 7px;
+      color: #fff8eb;
+      background: #4a2e16;
+      box-shadow: inset 0 2px 0 #765532, 0 4px 0 #2b1a0c;
+    }
+    .header::before { display: none; }
+    h1 {
+      position: relative;
+      padding: 5px 22px;
+      border: 2px solid #e6c88a;
+      border-radius: 5px;
+      color: #fff8eb;
+      background: #4a2e16;
+      box-shadow: inset 0 2px 0 #745331, 0 3px 0 #2b1a0c;
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      font-size: clamp(16px, 1.5vw, 22px);
+      font-weight: 900;
+      letter-spacing: .035em;
+      text-shadow: 0 2px 0 #3d2817;
+    }
+    h1::before, h1::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border: 1px solid #8e6938;
+      border-radius: 50%;
+      background: #e6c88a;
+      box-shadow: inset 0 1px 0 #fff8eb, 0 1px 0 #2b1a0c;
+      transform: translateY(-50%);
+    }
+    h1::before { left: 7px; }
+    h1::after { right: 7px; }
+    .brand-mark {
+      border: 2px solid #e6c88a;
+      border-radius: 6px;
+      color: #fff8eb;
+      background: #654426;
+      box-shadow: 0 3px 0 #2b1a0c;
+    }
+    .live-badge, .period-control, .concentration {
+      border: 2px solid #3d2817;
+      border-radius: 7px;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45), 0 3px 0 #2b1a0c;
+      font-weight: 900;
+    }
+    .header .live-badge, .header .export-button, .header .period-control,
+    .header .timezone-control, .header .share-button {
+      display: inline-flex;
+      height: 38px;
+      align-items: center;
+      box-sizing: border-box;
+    }
+    .live-badge, .tracker-health, .tracker-health.operational {
+      color: #fff8eb;
+      border: 2px solid #26591c;
+      border-bottom: 4px solid #337526;
+      background: #4da83b;
+      text-shadow: 0 1px 0 #26591c;
+    }
+    .live-dot { box-shadow: 0 0 0 2px #26591c; }
+    .tracker-health.stale, .tracker-health.maintenance {
+      color: #3d2817;
+      border-color: #76551e;
+      border-bottom-color: #b87c14;
+      background: #f5b82e;
+      text-shadow: none;
+    }
+    .tracker-health.delayed {
+      color: #fff8eb;
+      border-color: #783d18;
+      border-bottom-color: #9c4a19;
+      background: #dd6b20;
+      text-shadow: 0 1px 0 #783d18;
+    }
+    .tracker-status-wrap { gap: 3px; }
+    .header .last-game-update { color: #f6efe2; font-weight: 600; }
+    .restart-history summary { font-size: 8px; line-height: 1.15; }
+    .export-button, .period-control, .timezone-control, .scenario-button,
+    .server-compare-toggle, .skin-filter, .secret-actions button {
+      border: 2px solid #3d2817;
+      border-bottom: 4px solid #b87c14;
+      border-radius: 6px;
+      color: #3d2817;
+      background: #f5b82e;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45);
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      font-weight: 900;
+    }
+    .export-button:hover, .scenario-button:hover, .scenario-button.active {
+      color: #3d2817;
+      border-color: #3d2817;
+      border-bottom-color: #a66d10;
+      background: #ffca45;
+    }
+    .export-button:active, .header button:active, .header select:active {
+      transform: translateY(2px);
+      border-bottom-width: 2px;
+    }
+    .period-control label, .timezone-control label, select, option {
+      color: #3d2817;
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      font-weight: 900;
+    }
+    .period-control, .timezone-control {
+      border-color: #3d2817;
+      border-bottom-color: #b87c14;
+      background: #f5b82e;
+    }
+    .kpi, .panel, .simulator {
+      border: 2px solid #4a321f;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #f6efe2 0%, #ede2ce 100%);
+      box-shadow: inset 0 2px 0 #fff, 0 4px 0 rgba(43,26,12,.35);
+    }
+    .kpi { padding: 11px 14px; }
+    .kpi-label, .panel-heading h2, .sim-title, .result-label,
+    .server-leader-title, .store-metric-label, .top3-header h3 {
+      color: #3d2817;
+      font-weight: 900;
+    }
+    .kpi-label {
+      display: inline-flex;
+      align-items: flex-start;
+      justify-self: start;
+      gap: 6px;
+      padding: 1px 8px 1px 5px;
+      border: 1.5px solid #8c6d46;
+      border-radius: 999px;
+      background: #e3d3b8;
+      letter-spacing: .035em;
+    }
+    .kpi-label::before {
+      content: "";
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      margin-top: 4px;
+      border: 1px solid #4a321f;
+      border-radius: 50%;
+      background: #8c6d46;
+    }
+    .kpi-value, .result-value { font-weight: 900; }
+    .kpi-sub, .panel-subtitle, .note, .server-share, .server-leader-meta,
+    .store-metric-note { color: #76583a; }
+    .panel-heading { min-width: 0; margin-bottom: 7px; }
+    .panel-heading h2 { min-width: 0; font-size: 15px; }
+    .panel-icon { color: #8f3540; }
+    .top3-header { border-top-color: #cbb89d; }
+    .top3-header h3 {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 2px 8px 2px 5px;
+      border: 1.5px solid #8c6d46;
+      border-radius: 999px;
+      background: #e3d3b8;
+    }
+    .top3-header h3::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border: 1px solid #4a321f;
+      border-radius: 50%;
+      background: #8c6d46;
+    }
+    .rank, .creator-rank-number {
+      display: inline-grid;
+      place-items: center;
+      min-width: 21px;
+      min-height: 21px;
+      border: 2px solid #4a321f;
+      border-radius: 5px;
+      color: #fff8eb;
+      background: #8f3540;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 2px 0 #2b1a0c;
+      font-weight: 900;
+    }
+    .rank:first-child { background: #b1842e; }
+    .server-leader, .store-metric, .result-card, .server-comparison,
+    .creator-rank-panel, .modal-table-wrap, .server-selection-stat {
+      border: 1.5px solid #8c6d46;
+      border-radius: 7px;
+      background: #ede2ce;
+      box-shadow: inset 0 1px 0 #fff8eb;
+    }
+    .store-metric { padding: 5px 7px; }
+    .simulator { padding: 12px 14px; }
+    .result-card { box-shadow: inset 0 1px 0 #fff8eb, 0 3px 0 rgba(43,26,12,.28); }
+    .investor-title {
+      color: #fff8eb;
+      font-weight: 900;
+      text-shadow: 0 2px 0 #3d2817;
+    }
+    .paper-modal, dialog {
+      border: 3px solid #4a321f;
+      border-radius: 10px;
+      color: #3d2817;
+      background: #f6efe2;
+      box-shadow: inset 0 2px 0 #fff8eb, 0 5px 0 rgba(43,26,12,.4);
+    }
+    .paper-modal::backdrop, dialog::backdrop {
+      background: rgba(43,26,12,.72);
+      backdrop-filter: blur(4px);
+    }
+    .modal-shell { background: linear-gradient(180deg, #f6efe2 0%, #ede2ce 100%); }
+    .modal-header { border-bottom-color: #8c6d46; }
+    .modal-header h2, .creator-rank-panel h3 { color: #3d2817; font-weight: 900; }
+    .modal-header p, .modal-count { color: #76583a; }
+    .modal-close {
+      border: 2px solid #55221d;
+      border-bottom: 4px solid #70251e;
+      border-radius: 6px;
+      color: #fff8eb;
+      background: #b83a30;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.3);
+    }
+    .modal-toolbar input, .skin-toolbar input, .secret-form input[type="password"] {
+      border: 2px solid #8c6d46;
+      border-radius: 6px;
+      color: #3d2817;
+      background: #fffaf0;
+      font-family: "Nunito", "Trebuchet MS", sans-serif;
+      font-weight: 700;
+    }
+    .data-table th { border-bottom: 2px solid #8c6d46; background: #e3d3b8; }
+    .data-table td { border-bottom: 1px solid #cbb89d; color: #4a321f; }
+    .data-table tbody tr:nth-child(odd) { background: #f6efe2; }
+    .data-table tbody tr:nth-child(even) { background: #ebe0cc; }
+    .data-table tbody tr:hover { background: #e3d3b8; }
+    .server-compare-toggle, .skin-filter {
+      color: #4a321f;
+      border-color: #8c6d46;
+      border-bottom: 3px solid #a68963;
+      background: #e3d3b8;
+      box-shadow: inset 0 1px 0 #fff8eb;
+    }
+    .server-compare-toggle:hover:not(.active), .skin-filter:hover:not(.active) {
+      color: #4a321f;
+      border-color: #8c6d46;
+      border-bottom-color: #a68963;
+      background: #e3d3b8;
+    }
+    .server-compare-toggle.active, .skin-filter.active {
+      color: #3d2817;
+      border-color: #3d2817;
+      border-bottom: 4px solid #b87c14;
+      background: #f5b82e;
+      box-shadow: inset 0 2px 0 rgba(255,255,255,.45);
+    }
+    .skin-card {
+      border: 2px solid #4a321f;
+      border-radius: 8px;
+      background: #f6efe2;
+      box-shadow: inset 0 1px 0 #fff8eb, 0 3px 0 rgba(43,26,12,.3);
+    }
+    .skin-preview, .skin-preview-placeholder { background: #e8dcc6; }
+    .skin-name {
+      padding: 3px 4px;
+      background: #e8dac3;
+      font-weight: 900;
+      text-align: center;
+    }
+    .skin-type { border: 1px solid #8c6d46; border-radius: 5px; background: #e3d3b8; }
+    .creator-rank-list li { border-bottom-color: #cbb89d; }
+    @media (max-width: 1050px), (max-height: 650px) {
+      .header { flex-wrap: wrap; height: auto; min-height: 58px; gap: 7px; padding: 7px 10px; }
+      .header-spacer { display: none; }
+      .tracker-status-wrap { margin-left: auto; }
+    }
+    @media (max-width: 900px), (max-height: 650px) {
+      .header { gap: 6px; padding: 7px; }
+      .header .export-button, .header .share-button { padding-right: 7px; padding-left: 7px; }
+      .header .period-control, .header .timezone-control { gap: 4px; padding-right: 6px; padding-left: 6px; }
+      .header .period-control label, .header .timezone-control label { font-size: 9px; }
+      .header .period-control select, .header .timezone-control select { padding: 4px 0; font-size: 10px; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .middle { display: flex; flex-direction: column; }
+      .traffic-panel { min-height: 330px; }
+      .ugc-panel { min-height: 390px; }
+      .traffic-panel .panel-heading { display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 3px 8px; }
+      .traffic-panel .panel-heading .panel-icon { grid-column: 1; grid-row: 1 / 3; }
+      .traffic-panel .panel-heading h2 { grid-column: 2; grid-row: 1; white-space: normal; }
+      .traffic-panel .panel-heading .panel-subtitle { grid-column: 2; grid-row: 2; margin: 0; white-space: normal; }
+    }
+    @media (max-width: 760px) {
+      main { padding: 24px 9px 10px; }
+      .header { gap: 7px; padding: 7px; }
+      h1 { white-space: normal; }
+      .header-spacer { flex-basis: 100%; height: 0; }
+      .tracker-status-wrap { flex: 1 1 100%; align-items: flex-start; margin-left: 0; }
+      .last-game-update { white-space: normal; text-align: left; }
+    }
   </style>
 </head>
 <body>
 <main>
   <header class="header">
     <span class="brand-mark" aria-hidden="true">⬡</span>
-    <h1>VECTARIA.IO — LIVE MONITOR</h1>
+    <h1>VECTARIA.IO - LIVE MONITOR</h1>
     <span class="live-badge" id="live-badge" title="Live monitor status"><span class="live-dot"></span> LIVE • 15 MIN CYCLE</span>
     <span class="header-spacer"></span>
     <div class="tracker-status-wrap">
