@@ -1,5 +1,165 @@
 [
   {
+    "_id": "6b34fc3e6d27ecee8f71f801",
+    "creator": {
+      "_id": "6a9823916e440cf9e8c32a96",
+      "nickname": "MDeniz"
+    },
+    "name": "Red outfit",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b34fc3e6d27ecee8f71f801/780MT20WHW5B8.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b34fc3e6d27ecee8f71f801/V21K27FMOD2DI.png",
+    "price": 17,
+    "type": "body",
+    "createdAt": "2026-12-30T12:42:38.340Z"
+  },
+  {
+    "_id": "6b34dc723d7efed98aaba947",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "White tail",
+    "description": "White version",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b34dc723d7efed98aaba947/4JMICOCVBH839.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b34dc723d7efed98aaba947/HT6MRL8LBH8QU.glb",
+    "textureUrl": null,
+    "price": 4,
+    "type": "back",
+    "createdAt": "2026-12-30T10:26:58.967Z"
+  },
+  {
+    "_id": "6b33c31dd49eebe642d9eadf",
+    "creator": {
+      "_id": "68dacf31b89013c2e961f0dd",
+      "nickname": "*_Nauki_*"
+    },
+    "name": "Gray",
+    "description": "Hairr",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b33c31dd49eebe642d9eadf/16HTM1YZSX0UJ.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b33c31dd49eebe642d9eadf/W5JFIU2SPDO9N.glb",
+    "textureUrl": null,
+    "price": 15,
+    "type": "hair",
+    "createdAt": "2026-12-29T14:26:37.325Z"
+  },
+  {
+    "_id": "6b3316156d27ecee8f069768",
+    "creator": {
+      "_id": "676c8acb98050b9680a128b6",
+      "nickname": "-Chuyin-"
+    },
+    "name": "jetpack",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3316156d27ecee8f069768/7DDQZCQ5UXTYN.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3316156d27ecee8f069768/7575LS4ONHMEF.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "back",
+    "createdAt": "2026-12-29T02:08:21.035Z"
+  },
+  {
+    "_id": "6b3309ac3d7efed98a5458d8",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "LT-Juan-&"
+    },
+    "name": "strawberry backpack",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3309ac3d7efed98a5458d8/6501PC0AMB5FN.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3309ac3d7efed98a5458d8/ZBET7TOTFXQQT.glb",
+    "textureUrl": null,
+    "price": 12,
+    "type": "back",
+    "createdAt": "2026-12-29T01:15:24.427Z"
+  },
+  {
+    "_id": "6b33093ad49eebe642b840c2",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "LT-Juan-&"
+    },
+    "name": "frog backpack",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b33093ad49eebe642b840c2/JGNV0LC4XS6L0.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b33093ad49eebe642b840c2/R5IHOIPU3D6I2.glb",
+    "textureUrl": null,
+    "price": 12,
+    "type": "back",
+    "createdAt": "2026-12-29T01:13:30.431Z"
+  },
+  {
+    "_id": "6b3305a26d27ecee8f03bae2",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "LT-Juan-&"
+    },
+    "name": "little frog hair",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3305a26d27ecee8f03bae2/UF5YNNIO51JO4.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3305a26d27ecee8f03bae2/EOG2YTA2ZM33S.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "hair",
+    "createdAt": "2026-12-29T00:58:10.674Z"
+  },
+  {
+    "_id": "6b32f3e38af7ee77c1d7fe8e",
+    "creator": {
+      "_id": "676c8acb98050b9680a128b6",
+      "nickname": "-Chuyin-"
+    },
+    "name": "Sealed Grimoire",
+    "description": "The Grimoire of the 10,000 Spells of Doom",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b32f3e38af7ee77c1d7fe8e/YL0MEJY4N9NY7.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b32f3e38af7ee77c1d7fe8e/T141NBJG0XGJO.glb",
+    "textureUrl": null,
+    "price": 20,
+    "type": "back",
+    "createdAt": "2026-12-28T23:42:27.567Z"
+  },
+  {
+    "_id": "6b328ce68af7ee77c1c0a686",
+    "creator": {
+      "_id": "6b227c902584096fd8a74b5a",
+      "nickname": "Lilox"
+    },
+    "name": "Aoi Butterfly Hairpin",
+    "description": "Aoi’s delicate blue butterfly hairpins softly frame her twin pigtails. Gifted by the Butterfly Mansion, they symbolize warmth, healing, and gentle care, adding a tender, comforting touch to her spirited look.",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b328ce68af7ee77c1c0a686/3LYVL1S6MY1L4.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b328ce68af7ee77c1c0a686/AOPMPFAQZYNAM.glb",
+    "textureUrl": null,
+    "price": 4,
+    "type": "ears",
+    "createdAt": "2026-12-28T16:23:02.786Z"
+  },
+  {
+    "_id": "6b3267dfd49eebe64291172a",
+    "creator": {
+      "_id": "685443fbb89013c2e92441de",
+      "nickname": "Xx_ANGRYMAN_xX"
+    },
+    "name": "Aetherion",
+    "description": "Forged in a forgotten galaxy, this legendary weapon unleashes devastating celestial energy. Its razor-sharp azure blade surrounds a pulsating core, radiating ancient power. Feared by gods and warriors, it can tear through dimensions and shatter world",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b3267dfd49eebe64291172a/1V34LS7I4RE0O.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b3267dfd49eebe64291172a/ZMZYGZE0BYTPN.glb",
+    "textureUrl": null,
+    "price": 60,
+    "type": "back",
+    "createdAt": "2026-12-28T13:45:03.360Z"
+  },
+  {
     "_id": "6b3261e66d27ecee8fd9a2ed",
     "creator": {
       "_id": "66f9917f610ce4ab91d44ea2",
@@ -128,10 +288,26 @@
     "createdAt": "2026-12-26T11:31:47.961Z"
   },
   {
+    "_id": "6b2f3972c2f240d9a68b0c10",
+    "creator": {
+      "_id": "68dacf31b89013c2e961f0dd",
+      "nickname": "*_Nauki_*"
+    },
+    "name": "Miyano",
+    "description": "Miyano of Sasaki To Miyano",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2f3972c2f240d9a68b0c10/CAFHWPTPAM80I.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2f3972c2f240d9a68b0c10/S2Z6E2FJRZU69.glb",
+    "textureUrl": null,
+    "price": 15,
+    "type": "hair",
+    "createdAt": "2026-12-26T03:50:10.132Z"
+  },
+  {
     "_id": "6b2f13992a8818771d251750",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "moon portal",
     "description": "moon portal,I hope you like it",
@@ -147,7 +323,7 @@
     "_id": "6b2f119c54af8390f2c9d21a",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "donut shaped float",
     "description": "",
@@ -163,7 +339,7 @@
     "_id": "6b2f0c8cc2f240d9a68396df",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "leather backpack",
     "description": "",
@@ -179,7 +355,7 @@
     "_id": "6b2f0b4254af8390f2c8caa6",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "imperial crown",
     "description": "imperial crown ,made for you by your friend Juan ;-;",
@@ -195,7 +371,7 @@
     "_id": "6b2f063eb1685709ecf6ccdd",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "shark costume",
     "description": "🦈shark costume,cool🦈",
@@ -302,6 +478,22 @@
     "price": 10,
     "type": "body",
     "createdAt": "2026-12-25T08:23:15.203Z"
+  },
+  {
+    "_id": "6b2db40dc2f240d9a64409a8",
+    "creator": {
+      "_id": "66f9917f610ce4ab91d44ea2",
+      "nickname": "Hackerzz"
+    },
+    "name": "Cheetah ears",
+    "description": "ears for cheetah skin",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2db40dc2f240d9a64409a8/2W36DADCBM0K7.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2db40dc2f240d9a64409a8/QIPBP1FO91QWW.glb",
+    "textureUrl": null,
+    "price": 3,
+    "type": "ears",
+    "createdAt": "2026-12-25T00:08:45.419Z"
   },
   {
     "_id": "6b2d48f354af8390f276fabe",
@@ -467,7 +659,7 @@
     "_id": "6b2c8dbe2a8818771db1f979",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Alien ship",
     "description": "🛸Alien ship 👽",
@@ -483,7 +675,7 @@
     "_id": "6b2c8c1e2a8818771db1c6ca",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "shark costume boots",
     "description": "shark costume boots",
@@ -499,7 +691,7 @@
     "_id": "6b2c8b262a8818771db1a5b7",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "legs of the shark",
     "description": "legs of the shark costume",
@@ -704,6 +896,22 @@
     "createdAt": "2026-12-22T07:44:24.867Z"
   },
   {
+    "_id": "6b2996b32a8818771d32944a",
+    "creator": {
+      "_id": "66f9917f610ce4ab91d44ea2",
+      "nickname": "Hackerzz"
+    },
+    "name": "Siamese cat",
+    "description": "yes, cat skin again",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2996b32a8818771d32944a/QSJXKTMEP7KGS.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b2996b32a8818771d32944a/Z45SE2BFTXZRS.png",
+    "price": 9,
+    "type": "body",
+    "createdAt": "2026-12-21T21:14:27.320Z"
+  },
+  {
     "_id": "6b2985c1b1685709ecfcd6f2",
     "creator": {
       "_id": "69113bf9b89013c2e9a6397f",
@@ -718,6 +926,38 @@
     "price": 10,
     "type": "hair",
     "createdAt": "2026-12-21T20:02:09.621Z"
+  },
+  {
+    "_id": "6b296d77b1685709ecf7cbd7",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "White cat",
+    "description": "It's white",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b296d77b1685709ecf7cbd7/BJGC12LRI7FHZ.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b296d77b1685709ecf7cbd7/RAC2L9RXINZ6X.png",
+    "price": 8,
+    "type": "body",
+    "createdAt": "2026-12-21T18:18:31.520Z"
+  },
+  {
+    "_id": "6b29486fb1685709eceee6b9",
+    "creator": {
+      "_id": "69113bf9b89013c2e9a6397f",
+      "nickname": "_CooCooBug_"
+    },
+    "name": "Nurse Betty",
+    "description": "She was created at the Vec Hospital. what's under the bandage?... Find out yourself",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b29486fb1685709eceee6b9/7NLXGNTAXIKNZ.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b29486fb1685709eceee6b9/50DXJIKB2BVG7.png",
+    "price": 10,
+    "type": "body",
+    "createdAt": "2026-12-21T15:40:31.880Z"
   },
   {
     "_id": "6b290f5db1685709ece2334a",
@@ -880,6 +1120,22 @@
     "createdAt": "2026-12-20T13:01:44.065Z"
   },
   {
+    "_id": "6b27c190c2f240d9a6384fa8",
+    "creator": {
+      "_id": "68cc38d5b89013c2e9538898",
+      "nickname": "Firestar_fr"
+    },
+    "name": "Gray tabby n white cat",
+    "description": "hi ig",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b27c190c2f240d9a6384fa8/PYW7OZN6H3ERD.webp",
+    "modelUrl": null,
+    "textureUrl": "https://cdn.vectaria.io/store/6b27c190c2f240d9a6384fa8/N1ROA4O3XF02F.png",
+    "price": 8,
+    "type": "body",
+    "createdAt": "2026-12-20T11:52:48.605Z"
+  },
+  {
     "_id": "6b278f08b1685709ec9f83e5",
     "creator": {
       "_id": "6adc655b0415c9eca96a6b51",
@@ -963,7 +1219,7 @@
     "_id": "6b26d3bd2a8818771db508f6",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Edin",
     "description": "",
@@ -979,7 +1235,7 @@
     "_id": "6b26d348b1685709ec7eef61",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Chen",
     "description": "",
@@ -1054,6 +1310,22 @@
     "price": 6,
     "type": "ears",
     "createdAt": "2026-12-19T13:50:52.691Z"
+  },
+  {
+    "_id": "6b26830bb1685709ec6a5551",
+    "creator": {
+      "_id": "6885d1b5b89013c2e9f10c3b",
+      "nickname": "-Lumix-"
+    },
+    "name": "Stellar Hat",
+    "description": ":vvv",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b26830bb1685709ec6a5551/ZHDW3WWFLRG1C.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b26830bb1685709ec6a5551/7SWLQNLF4UP3F.glb",
+    "textureUrl": null,
+    "price": 17,
+    "type": "hat",
+    "createdAt": "2026-12-19T13:13:47.809Z"
   },
   {
     "_id": "6b26805ab1685709ec69a0e0",
@@ -1267,7 +1539,7 @@
     "_id": "6b2593f2b1685709ec40dd40",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Globo",
     "description": "",
@@ -1408,6 +1680,22 @@
     "createdAt": "2026-12-18T13:46:52.044Z"
   },
   {
+    "_id": "6b252f3f54af8390f207e179",
+    "creator": {
+      "_id": "698765ec13933534d9eba1ab",
+      "nickname": "ProgamerThe-KING"
+    },
+    "name": "Sword Penguin",
+    "description": "The penguin found inside the snowy biomes. They are very defensive, so they always hold their sword. :)",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b252f3f54af8390f207e179/1UWJ12XVEI6IY.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b252f3f54af8390f207e179/WBCSUCZ0MCGT0.glb",
+    "textureUrl": null,
+    "price": 6,
+    "type": "shoulders",
+    "createdAt": "2026-12-18T13:03:59.559Z"
+  },
+  {
     "_id": "6b252e78c2f240d9a6b964d9",
     "creator": {
       "_id": "69113bf9b89013c2e9a6397f",
@@ -1422,6 +1710,22 @@
     "price": 4,
     "type": "back",
     "createdAt": "2026-12-18T13:00:40.224Z"
+  },
+  {
+    "_id": "6b25229cc2f240d9a6b6fb9a",
+    "creator": {
+      "_id": "68c988dab89013c2e922b856",
+      "nickname": "gucky"
+    },
+    "name": "watch",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b25229cc2f240d9a6b6fb9a/SD0C76YVPMAW4.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b25229cc2f240d9a6b6fb9a/L2IU56DS76QS4.glb",
+    "textureUrl": null,
+    "price": 160,
+    "type": "hands",
+    "createdAt": "2026-12-18T12:10:04.522Z"
   },
   {
     "_id": "6b24ef1fb1685709ec1f09fd",
@@ -1552,6 +1856,22 @@
     "createdAt": "2026-12-17T21:36:14.120Z"
   },
   {
+    "_id": "6b244003c2f240d9a69944b6",
+    "creator": {
+      "_id": "6b0f451d2584096fd83a99f8",
+      "nickname": "Sc4ry"
+    },
+    "name": "pan cool",
+    "description": "very cool",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b244003c2f240d9a69944b6/EBKRY58LXNXJ8.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b244003c2f240d9a69944b6/8OI62ZE8O8YQR.glb",
+    "textureUrl": null,
+    "price": 12,
+    "type": "hands",
+    "createdAt": "2026-12-17T20:03:15.602Z"
+  },
+  {
     "_id": "6b243c7a54af8390f2e8344c",
     "creator": {
       "_id": "66f9917f610ce4ab91d44ea2",
@@ -1566,6 +1886,38 @@
     "price": 8,
     "type": "body",
     "createdAt": "2026-12-17T19:48:10.718Z"
+  },
+  {
+    "_id": "6b243c6654af8390f2e8316f",
+    "creator": {
+      "_id": "6b0f451d2584096fd83a99f8",
+      "nickname": "Sc4ry"
+    },
+    "name": "bise",
+    "description": "very nice",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b243c6654af8390f2e8316f/TYBOCDU83AIB6.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b243c6654af8390f2e8316f/EBIFTE0V8XVVX.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "hands",
+    "createdAt": "2026-12-17T19:47:50.869Z"
+  },
+  {
+    "_id": "6b24256e2a8818771d2d2f10",
+    "creator": {
+      "_id": "69113bf9b89013c2e9a6397f",
+      "nickname": "_CooCooBug_"
+    },
+    "name": "Bright Blue Partlyfluffy",
+    "description": "It was a request >:D",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b24256e2a8818771d2d2f10/APV6IBOQLKUFX.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b24256e2a8818771d2d2f10/89N8XHKPAKA47.glb",
+    "textureUrl": null,
+    "price": 10,
+    "type": "hair",
+    "createdAt": "2026-12-17T18:09:50.750Z"
   },
   {
     "_id": "6b24230b2a8818771d2c9e13",
@@ -1699,7 +2051,7 @@
     "_id": "6b232e1754af8390f2c0bcae",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Gucci cap",
     "description": "",
@@ -1712,10 +2064,26 @@
     "createdAt": "2026-12-17T00:34:31.722Z"
   },
   {
+    "_id": "6b232defb1685709ecdfc244",
+    "creator": {
+      "_id": "6707300a610ce4ab91005726",
+      "nickname": "LT-Juan-&"
+    },
+    "name": "Gucci handbag",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b232defb1685709ecdfc244/1ESXNBY8VSM6F.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b232defb1685709ecdfc244/S56NTONUKUWZH.glb",
+    "textureUrl": null,
+    "price": 17,
+    "type": "back",
+    "createdAt": "2026-12-17T00:33:51.437Z"
+  },
+  {
     "_id": "6b23237c2a8818771d03a32b",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Andy",
     "description": "",
@@ -1731,7 +2099,7 @@
     "_id": "6b231fe7b1685709ecddfcce",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Agua",
     "description": "",
@@ -1936,6 +2304,22 @@
     "createdAt": "2026-12-16T09:11:45.484Z"
   },
   {
+    "_id": "6b2210672a8818771dd61ade",
+    "creator": {
+      "_id": "68d64750b89013c2e910ee09",
+      "nickname": "K-Pow"
+    },
+    "name": "Holographic cat ears",
+    "description": "I made this because I was bored and because no one had made holographic ears yet",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b2210672a8818771dd61ade/U3G0QQCLQUCRR.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b2210672a8818771dd61ade/4LODWRA71DYJO.glb",
+    "textureUrl": null,
+    "price": 6,
+    "type": "ears",
+    "createdAt": "2026-12-16T04:15:35.954Z"
+  },
+  {
     "_id": "6b22003c2a8818771dd45302",
     "creator": {
       "_id": "68e0873cb89013c2e9db8afb",
@@ -1971,7 +2355,7 @@
     "_id": "6b21d620b1685709ecaedfd8",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "stylish black outfit",
     "description": "This outfit goes well with the shiny black cap and the elegant handbag—a great combination.",
@@ -1987,7 +2371,7 @@
     "_id": "6b21c134b1685709ecac1eca",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "handbag",
     "description": "An attractive handbag for men and women, featuring beautiful details that signify status and wealth.",
@@ -2003,7 +2387,7 @@
     "_id": "6b21c0c0d295051ffb4fae05",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "shiny black cap",
     "description": "",
@@ -2062,6 +2446,22 @@
     "price": 10,
     "type": "body",
     "createdAt": "2026-12-15T19:12:16.827Z"
+  },
+  {
+    "_id": "6b217ed1d295051ffb454e5c",
+    "creator": {
+      "_id": "6b1acbb52584096fd837a5ed",
+      "nickname": "Zigzag#BQ316I"
+    },
+    "name": "Green",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b217ed1d295051ffb454e5c/MJ88JM6H78C9R.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b217ed1d295051ffb454e5c/49EU80QSC8FD8.glb",
+    "textureUrl": null,
+    "price": 12,
+    "type": "hands",
+    "createdAt": "2026-12-15T17:54:25.846Z"
   },
   {
     "_id": "6b217ed0d295051ffb454e21",
@@ -2163,7 +2563,7 @@
     "_id": "6b20a9242a8818771d9f64f8",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "beige polo set",
     "description": "",
@@ -2179,7 +2579,7 @@
     "_id": "6b20a28bb1685709ec83ebf9",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "white cap",
     "description": "",
@@ -2243,7 +2643,7 @@
     "_id": "6b207cd4c2f240d9a60df4f0",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Dark Crimson Dominus",
     "description": "Ahahaha, I’m the strongest!",
@@ -2259,7 +2659,7 @@
     "_id": "6b204ccac2f240d9a60750c8",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "stellar purple aura",
     "description": "When night falls, my power increases.",
@@ -2275,7 +2675,7 @@
     "_id": "6b204b7bb1685709ec788875",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Christmas aura",
     "description": "🎶Merry Christmas to everyone🎶, Merry Christmas to everyone🎶",
@@ -2304,6 +2704,22 @@
     "createdAt": "2026-12-14T14:18:34.245Z"
   },
   {
+    "_id": "6b1febe5c2f240d9a6f4e26c",
+    "creator": {
+      "_id": "6b1acbb52584096fd837a5ed",
+      "nickname": "Zigzag#BQ316I"
+    },
+    "name": "Ice Hands",
+    "description": "",
+    "emoji": null,
+    "previewUrl": "https://cdn.vectaria.io/store/6b1febe5c2f240d9a6f4e26c/SPI1LVLYV2A34.webp",
+    "modelUrl": "https://cdn.vectaria.io/store/6b1febe5c2f240d9a6f4e26c/JGH9NB7DKCTWF.glb",
+    "textureUrl": null,
+    "price": 6,
+    "type": "hands",
+    "createdAt": "2026-12-14T13:15:17.052Z"
+  },
+  {
     "_id": "6b1f52f8d295051ffbf3925f",
     "creator": {
       "_id": "66c0372e610ce4ab917e9234",
@@ -2323,7 +2739,7 @@
     "_id": "6b1f4faab1685709ec547946",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "dark aura",
     "description": "Oh, what is that? They’re taking me away! Help! Help!",
@@ -2595,7 +3011,7 @@
     "_id": "6b1e3142d295051ffbb7620a",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "mystical spear",
     "description": "mystical spear ;-;",
@@ -2611,7 +3027,7 @@
     "_id": "6b1e303fb1685709ec2b03a6",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "warrior of  halberd",
     "description": "a halberd of a worthy warrior",
@@ -2659,7 +3075,7 @@
     "_id": "6b1e05d9c2f240d9a6a2d033",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Dark scythe",
     "description": "a cool scythe to make your skins look even cooler",
@@ -2675,7 +3091,7 @@
     "_id": "6b1dfd7cb1685709ec23098a",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Ice King",
     "description": "The Ice King          ! It’s so cold! It’s so cold!",
@@ -4675,7 +5091,7 @@
     "_id": "6b0f58aad6eb6cb263aaaffc",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "cursed cosmic fists",
     "description": "",
@@ -4691,7 +5107,7 @@
     "_id": "6b0f57d53e221f578f752715",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "cosmic fists",
     "description": "cosmic fists☄️",
@@ -5587,7 +6003,7 @@
     "_id": "6b0c4731447f352cf7f732ec",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Town Palooza Cape",
     "description": "a nice Town Palooza cape",
@@ -5683,7 +6099,7 @@
     "_id": "6b0b8272447f352cf7ce5664",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "blue flame fists",
     "description": "Some really nice-looking fists to help you look cool and show off your skins.",
@@ -6995,7 +7411,7 @@
     "_id": "6b06c75ed6eb6cb26342a5d8",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "GentleWoman",
     "description": "a suit i couldn't really understand the request I'm sorry Aurora..",
@@ -7299,7 +7715,7 @@
     "_id": "6b03f3cdd6eb6cb263cdef4e",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "Flower Band",
     "description": "",
@@ -8083,7 +8499,7 @@
     "_id": "6b00e59fd6eb6cb26321cc8f",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "crocodile slippers",
     "description": "🐊some cute crocodile slippers🐊",
@@ -8803,7 +9219,7 @@
     "_id": "6afec58e06ea4656b8d75f91",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "bluey eh",
     "description": "requested by -LYRA- she told me to suprise her for whatever i make so this is what...i made.. enjoy hope u love it.. ^^!",
@@ -8819,7 +9235,7 @@
     "_id": "6afec21b06ea4656b8d6c77b",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "blue winter scarf",
     "description": "",
@@ -8835,7 +9251,7 @@
     "_id": "6afebe56683f493c7c736659",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "midnight boots",
     "description": "",
@@ -10611,7 +11027,7 @@
     "_id": "6af78772e7fd96fc26a61bf4",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "sword of eternal flames",
     "description": "cool sword",
@@ -11555,7 +11971,7 @@
     "_id": "6af1ae4c06ea4656b860c259",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "Bluey cap",
     "description": "for my sister skyblue her bluey cat reminds her of her cat everyday when she wears it hope she loves it",
@@ -12099,7 +12515,7 @@
     "_id": "6aee845a683f493c7c4ec4fc",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Dominus Demond",
     "description": "Dominus Demond",
@@ -12115,7 +12531,7 @@
     "_id": "6aee6de8e7fd96fc26e14313",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Dominus the angels",
     "description": "Dominus, Angel's Ascension",
@@ -12275,7 +12691,7 @@
     "_id": "6aed5448868d336ff1d20f35",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "fists of fire and water",
     "description": "fists of fire and water",
@@ -12291,7 +12707,7 @@
     "_id": "6aed045d683f493c7c0362bb",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "stun knuckles",
     "description": "Awesome electric fists—perfect for pairing with your skins.",
@@ -12931,7 +13347,7 @@
     "_id": "6ae8cb6a868d336ff124726f",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "official PG cape",
     "description": "A beautiful playground cape (collaboration with PG and Levi)",
@@ -12947,7 +13363,7 @@
     "_id": "6ae8b702683f493c7c43901a",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "fists of crimson red fur",
     "description": "cursed fists of crimson red flame",
@@ -12963,7 +13379,7 @@
     "_id": "6ae89a3fe7fd96fc26d90ec7",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "fists of crimson purple",
     "description": "flames whose fury and fire never die out",
@@ -14883,7 +15299,7 @@
     "_id": "6ade1f8e1cfdef9f26e440b6",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "Midnight shadow",
     "description": "--Moon-- requested me to make a one like this so I did happy to help!!!",
@@ -15107,7 +15523,7 @@
     "_id": "6add950d52e0a424081f5d72",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "Red Velvet",
     "description": "another skin like the Other one i made",
@@ -15171,7 +15587,7 @@
     "_id": "6adcf32a1cfdef9f2688f9e2",
     "creator": {
       "_id": "670f6976610ce4ab91e48abc",
-      "nickname": "Deadpetal_"
+      "nickname": "X-_DeadSoul_-X"
     },
     "name": "BloodRed",
     "description": "",
@@ -15635,7 +16051,7 @@
     "_id": "6ada6c89823f2155e29bdd2b",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "skullprint bandana",
     "description": "to make your skins look better and cooler",
@@ -16387,7 +16803,7 @@
     "_id": "6acad523a5be9c445ab4a63e",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Cursed Pumpkin Sword",
     "description": "This sword was cursed on the spooky night of Halloween.",
@@ -16403,7 +16819,7 @@
     "_id": "6acad437006cfc69f7c4491f",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Official CMG skin",
     "description": "Official CMG server skin—mix and match it and have fun on the server.",
@@ -16419,7 +16835,7 @@
     "_id": "6acabab8006cfc69f7bea9c5",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Cmg Fun layer",
     "description": "🎉A nice CMG server cape for you to wear while playing and having fun at events.🎉",
@@ -16515,7 +16931,7 @@
     "_id": "6ac58eb27c62855ad871a93b",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Money Heist mask",
     "description": "Money Heist mask (Clan-LT)💰\r\n",
@@ -16547,7 +16963,7 @@
     "_id": "6ac444c57c62855ad83849ed",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Money Heist costume",
     "description": "Money Heist and for the (clan-LT)",
@@ -16563,7 +16979,7 @@
     "_id": "6ac3ce33cb451319a0143679",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "orange eyes",
     "description": "pretty orange eyes",
@@ -16579,7 +16995,7 @@
     "_id": "6ac3cda37c62855ad820cb2a",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "world of colors",
     "description": "\r\nso you can combine your skins with a unique style",
@@ -16595,7 +17011,7 @@
     "_id": "6ac3ca43cb451319a013442f",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "Pumpkin Halloween cape",
     "description": "Bad boy pumpkin cape🎃",
@@ -16835,7 +17251,7 @@
     "_id": "6ab70746ff5a4401ef2d864e",
     "creator": {
       "_id": "6707300a610ce4ab91005726",
-      "nickname": "-xStarDark-"
+      "nickname": "LT-Juan-&"
     },
     "name": "bad pumpkin boy",
     "description": "A boy who turned into a pumpkin on a spooky Halloween night.",
