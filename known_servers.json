@@ -873,5 +873,10 @@
     "mode": "creative",
     "serverName": "guest-server-mtpgk-qb5c2",
     "echecs_consecutifs": 0
+  },
+  "gs-guests-5b7fed62defbc869.gm.vectaria.io:7857": {
+    "mode": "survival",
+    "serverName": "guest-server-mtpgk-s7m78",
+    "echecs_consecutifs": 0
   }
 }
