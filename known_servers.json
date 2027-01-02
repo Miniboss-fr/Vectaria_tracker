@@ -753,5 +753,15 @@
     "mode": "peaceful",
     "serverName": "guest-server-mtpgk-gwxz2",
     "echecs_consecutifs": 0
+  },
+  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7648": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-bjdzt",
+    "echecs_consecutifs": 0
+  },
+  "gs-guests-3d3f722956cbf7ef.gm.vectaria.io:7758": {
+    "mode": "peaceful",
+    "serverName": "guest-server-mtpgk-bf27s",
+    "echecs_consecutifs": 0
   }
 }
